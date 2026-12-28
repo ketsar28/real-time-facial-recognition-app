@@ -1,4 +1,8 @@
-streamlit==1.50.0
-opencv-python-headless
-numpy==2.1.3
-Pillow
+# Versi dikunci supaya hasil build hari ini sama dengan hasil build tahun depan.
+fastapi==0.169.1                   # MIT
+uvicorn==0.58.0                    # BSD-3
+python-multipart==0.0.37           # Apache-2.0
+numpy==2.4.6                       # BSD-3
+pillow==13.0.0                     # MIT-CMU
+opencv-python-headless==5.1.0.95   # Apache-2.0
+onnxruntime==1.32.0                # MIT

@@ -1,36 +1,20 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Secrets
+# Rahasia
 .env
-.streamlit/secrets.toml
 
-# Large Models (Warning: Don't push these! Use download script)
-model/*.caffemodel
-model/*.prototxt
-model/*.onnx
-model/*.xml
-!model/.gitkeep
+# Model diunduh dengan `python -m app.models`, jadi tidak ikut disimpan di git
+models/*
+!models/.gitkeep
 
-# Streamlit
-.streamlit/
+# Hasil test browser
+test-results/
+.DS_Store
