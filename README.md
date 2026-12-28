@@ -86,6 +86,7 @@ Rinciannya ada di [docs/pengujian.md](docs/pengujian.md). Setiap push diperiksa 
 app/            server, API, dan mesin analisis
 web/            antarmuka (HTML, CSS, JavaScript, font, foto contoh)
 models/         model hasil unduhan, tidak ikut disimpan di git
+infra/          berkas untuk menjalankan di VPS
 tests/          unit test, test API, test JavaScript, dan test browser
 docs/           dokumentasi
 ```

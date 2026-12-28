@@ -133,41 +133,56 @@ Hasil pemeriksaan otomatis terlihat di tab **Actions** di GitHub.
 
 Aplikasi butuh server yang bisa menjalankan Docker, bukan hosting statis. Memori yang terpakai sekitar 300 MB, jadi siapkan minimal 512 MB, dan lebih aman 1 GB. Alamatnya harus https supaya kamera bisa menyala.
 
-### Railway
+### VPS
 
-Railway membaca `Dockerfile` secara otomatis.
+Aplikasi berada di folder `~/kenali-wajah` di VPS, berjalan di port 3200 yang hanya bisa diakses nginx. Image dibuat dan diuji di GitHub, lalu server tinggal mengunduhnya. Batas CPU dan memori di `infra/compose.yaml` menjaga supaya aplikasi lain di server yang sama tidak terganggu.
 
-1. Masuk ke <https://railway.com>, buka proyeknya, atau buat baru lewat **New Project** lalu **Deploy from GitHub repo**.
-2. Di **Settings**, bagian **Networking**, tekan **Generate Domain** untuk mendapat alamat https.
-3. Di bagian **Deploy**, isi **Healthcheck Path** dengan `/api/health`. Versi baru hanya dipakai kalau sudah sehat.
-4. Hapus **Start Command** lama kalau masih berisi `streamlit run ...`.
+**Merilis versi baru:**
 
-Setelah tersambung, setiap push ke `main` langsung dideploy.
+1. Ubah `VERSION` di `app/main.py`, misalnya menjadi `2.0.1`, lalu commit dan push.
+2. Beri tanda versi yang sama:
 
-### VPS dengan nginx
+   ```bash
+   git tag v2.0.1
+   git push origin v2.0.1
+   ```
+
+3. Tunggu pekerjaan **Rilis** di tab **Actions** selesai, sekitar dua menit.
+4. Di server:
+
+   ```bash
+   cd ~/kenali-wajah
+   echo "WAJAH_TAG=2.0.1" > .env
+   sudo docker compose pull
+   sudo docker compose up -d --wait
+   ```
+
+Kalau `infra/compose.yaml` ikut berubah, salin dulu dari laptop: `scp infra/compose.yaml ubuntu@ALAMAT-SERVER:kenali-wajah/compose.yaml`.
+
+**Memasang dari awal di server baru** (perlu Docker, nginx, dan certbot):
+
+1. Arahkan domain ke alamat IP server dengan catatan DNS jenis `A`.
+2. Buat folder `~/kenali-wajah`, salin `infra/compose.yaml` ke dalamnya, lalu ikuti langkah 4 di atas.
+3. Salin `infra/nginx.contoh.conf` ke `/etc/nginx/sites-available/NAMA-DOMAIN` dan ganti `DOMAIN` di dalamnya. Lalu:
+
+   ```bash
+   sudo ln -s /etc/nginx/sites-available/NAMA-DOMAIN /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d NAMA-DOMAIN --redirect
+   ```
+
+**Melihat keadaan:**
 
 ```bash
-git clone https://github.com/ketsar28/real-time-facial-recognition-app.git
-cd real-time-facial-recognition-app
-docker compose up --build -d
+cd ~/kenali-wajah
+sudo docker compose ps
+sudo docker compose logs --tail 50
+sudo docker stats --no-stream
 ```
 
-Contoh blok nginx. Batas unggah perlu dinaikkan karena halaman Bandingkan mengirim dua foto sekaligus:
+### Railway
 
-```nginx
-server {
-    server_name wajah.contoh.id;
-    client_max_body_size 21m;
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-Pasang https dengan `sudo certbot --nginx -d wajah.contoh.id`. Docker membuka port 8000 ke luar, jadi ubah bagian `ports` di `compose.yaml` menjadi `"127.0.0.1:8000:8000"` supaya hanya nginx yang bisa mengaksesnya.
+Bisa dipakai sebagai pilihan lain. Railway membaca `Dockerfile` secara otomatis. Isi **Healthcheck Path** dengan `/api/health`, tekan **Generate Domain** di bagian **Networking**, dan hapus **Start Command** lama kalau masih berisi `streamlit run ...`.
 
 ### Setelah deploy
 
@@ -177,7 +192,9 @@ Pasang https dengan `sudo certbot --nginx -d wajah.contoh.id`. Docker membuka po
 
 ## 8. Membatalkan rilis
 
-Di Railway, buka **Deployments**, pilih versi sebelumnya, lalu tekan **Redeploy**. Atau batalkan commit-nya:
+Di server, kembalikan nomor versi yang lama di `.env`, lalu jalankan `sudo docker compose up -d --wait`. Image versi sebelumnya masih tersimpan di GitHub.
+
+Untuk membatalkan kodenya juga:
 
 ```bash
 git revert <kode-commit>
