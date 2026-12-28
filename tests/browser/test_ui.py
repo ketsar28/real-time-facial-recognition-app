@@ -1,0 +1,233 @@
+"""Test antarmuka di Chrome sungguhan, dengan kamera tiruan."""
+
+from __future__ import annotations
+
+import csv
+import math
+import socket
+import threading
+import time
+
+import cv2
+import pytest
+import uvicorn
+from PIL import Image
+
+from app.main import app
+from tests.conftest import IMG
+
+sync_api = pytest.importorskip("playwright.sync_api")
+expect = sync_api.expect
+pytestmark = pytest.mark.browser
+
+
+@pytest.fixture(scope="module")
+def url():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 60
+    while not server.started:
+        assert time.monotonic() < deadline, "server tidak menyala"
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{port}/"
+    server.should_exit = True
+    thread.join(10)
+
+
+@pytest.fixture(scope="module")
+def browser(tmp_path_factory):
+    # Video kamera tiruan: foto kelompok yang bergeser perlahan.
+    video = tmp_path_factory.mktemp("kamera") / "kamera.mjpeg"
+    photo = cv2.imread(str(IMG / "contoh-kelompok.jpg"))
+    with video.open("wb") as f:
+        for i in range(120):
+            x = int(160 + 60 * math.sin(i / 120 * 2 * math.pi))
+            f.write(cv2.imencode(".jpg", photo[120:840, x : x + 1280])[1].tobytes())
+    with sync_api.sync_playwright() as p:
+        b = p.chromium.launch(
+            channel="chrome",
+            args=[
+                "--use-fake-ui-for-media-stream",
+                "--use-fake-device-for-media-stream",
+                f"--use-file-for-fake-video-capture={video}",
+            ],
+        )
+        yield b
+        b.close()
+
+
+@pytest.fixture
+def page(browser, url):
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 800}, permissions=["camera"], base_url=url
+    )
+    page = context.new_page()
+    problems: list[str] = []
+    page.on("pageerror", lambda e: problems.append(str(e)))
+    page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
+    page.problems = problems
+    page.goto("/")
+    yield page
+    context.close()
+    assert problems == []
+
+
+def test_kamera_melacak_dan_mengenali_orang(page):
+    page.click("#cam-start")
+    expect(page.locator("#cam-faces .mood").first).to_be_visible(timeout=15_000)
+    page.wait_for_timeout(2500)
+    shown = page.locator("#cam-faces .face").count()
+    assert 5 <= shown <= 7
+    page.locator("#cam-faces .btn").first.click()
+    page.fill("dialog input", "Sari")
+    page.keyboard.press("Enter")
+    expect(page.locator("#cam-faces h3", has_text="Sari")).to_be_visible(timeout=10_000)
+    expect(page.locator("#cam-ticks .on").first).to_be_attached()
+
+    page.click("#cam-shot")
+    expect(page.locator("#photo-faces h3", has_text="Sari")).to_be_visible(timeout=15_000)
+    page.click('.tabs a[href="#kamera"]')
+    expect(page.locator("#cam-start")).to_be_visible()
+    assert page.evaluate("document.querySelector('#cam-video').srcObject") is None
+
+
+def test_izin_kamera_ditolak_dijelaskan(page):
+    page.evaluate(
+        """() => {
+            const refuse = () => Promise.reject(new DOMException("", "NotAllowedError"));
+            navigator.mediaDevices.getUserMedia = refuse;
+        }"""
+    )
+    page.click("#cam-start")
+    expect(page.locator("#cam-problem")).to_contain_text("Izin kamera ditolak")
+    expect(page.locator("#cam-start")).to_be_enabled()
+
+
+def test_foto_lihat_ganti_hapus_dan_unduh(page):
+    page.goto("/#foto")
+    page.click("#photo-sample")
+    expect(page.locator("#photo-faces .face")).to_have_count(7, timeout=15_000)
+
+    with page.expect_download() as info:
+        page.click("#photo-csv")
+    with open(info.value.path(), encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 7
+    assert rows[0]["foto"] == "contoh-kelompok.jpg"
+    with page.expect_download() as info:
+        page.click("#photo-save")
+    assert Image.open(info.value.path()).size == (1600, 1203)
+
+    page.click("#photo-stage")
+    dialog = page.locator("dialog")
+    expect(dialog).to_be_visible()
+    with page.expect_file_chooser() as chooser:
+        dialog.get_by_role("button", name="Ganti").click()
+    chooser.value.set_files(IMG / "contoh-a.jpg")
+    expect(page.locator("#photo-faces .face")).to_have_count(1, timeout=15_000)
+    expect(page.locator("#photo-strip img")).to_have_count(1)
+
+    page.click("#photo-remove")
+    expect(page.locator("#photo-empty")).to_be_visible()
+
+
+SEND = """async ([kind, name]) => {
+  const blob = await (await fetch(`/img/${name}.jpg`)).blob();
+  const data = new DataTransfer();
+  data.items.add(new File([blob], `${name}.jpg`, { type: "image/jpeg" }));
+  const init = { bubbles: true, cancelable: true };
+  document.body.dispatchEvent(kind === "drop"
+    ? new DragEvent("drop", { ...init, dataTransfer: data })
+    : new ClipboardEvent("paste", { ...init, clipboardData: data }));
+}"""
+
+
+@pytest.mark.parametrize("kind", ["drop", "paste"])
+def test_foto_bisa_diseret_dan_ditempel_dari_halaman_mana_pun(page, kind):
+    page.evaluate(SEND, [kind, "contoh-a"])
+    expect(page.locator("#photo-faces .face")).to_have_count(1, timeout=15_000)
+    assert page.url.endswith("#foto")
+
+
+def test_berkas_rusak_dan_foto_tanpa_wajah(page):
+    page.goto("/#foto")
+    with page.expect_file_chooser() as chooser:
+        page.click("#photo-pick")
+    chooser.value.set_files({"name": "rusak.jpg", "mimeType": "image/jpeg", "buffer": b"bukan foto"})
+    expect(page.locator("#toast")).to_contain_text("bukan foto")
+    with page.expect_file_chooser() as chooser:
+        page.click("#photo-pick")
+    blank = cv2.imencode(
+        ".png", cv2.cvtColor(cv2.imread(str(IMG / "contoh-a.jpg"))[:40, :40], cv2.COLOR_BGR2GRAY)
+    )
+    chooser.value.set_files({"name": "kosong.png", "mimeType": "image/png", "buffer": blank[1].tobytes()})
+    expect(page.locator("#photo-count")).to_have_text("Tidak ada wajah yang ditemukan", timeout=15_000)
+
+
+def test_bandingkan_dua_foto(page):
+    page.goto("/#bandingkan")
+    page.click('[data-pair="contoh-a,contoh-b"]')
+    expect(page.locator("#cmp-result h2")).to_have_text("Kemungkinan besar orang yang sama", timeout=15_000)
+    page.locator("#slot-1").get_by_role("button", name="Hapus").click()
+    expect(page.locator("#cmp-result h2")).to_have_count(0)
+    page.evaluate(SEND, ["paste", "contoh-c"])
+    expect(page.locator("#cmp-result h2")).not_to_have_text(
+        "Kemungkinan besar orang yang sama", timeout=15_000
+    )
+
+
+def test_wajah_tersimpan_bertahan_diganti_nama_dan_dihapus(page):
+    page.goto("/#tersimpan")
+    with page.expect_file_chooser() as chooser:
+        page.click("#people-add")
+    chooser.value.set_files(IMG / "contoh-a.jpg")
+    page.fill("dialog input", "<b>Sari</b>")
+    page.keyboard.press("Enter")
+    expect(page.locator(".person h2")).to_have_text("<b>Sari</b>")
+
+    page.reload()
+    page.get_by_role("button", name="Ganti nama").click()
+    page.fill("dialog input", "Sari")
+    page.keyboard.press("Enter")
+    expect(page.locator(".person h2")).to_have_text("Sari")
+
+    page.evaluate("location.hash = 'foto'")
+    with page.expect_file_chooser() as chooser:
+        page.click("#photo-pick")
+    chooser.value.set_files([IMG / "contoh-b.jpg", IMG / "contoh-c.jpg"])
+    expect(page.locator("#photo-strip img")).to_have_count(2)
+    page.locator("#photo-strip button").first.click()
+    expect(page.locator("#photo-faces h3")).to_have_text("Sari", timeout=15_000)
+    page.locator("#photo-strip button").nth(1).click()
+    expect(page.locator("#photo-faces h3")).to_have_text("Wajah 1", timeout=15_000)
+
+    page.evaluate("location.hash = 'tersimpan'")
+    page.locator(".person").get_by_role("button", name="Hapus").click()
+    page.locator("dialog").get_by_role("button", name="Hapus").click()
+    expect(page.locator("#people-empty")).to_be_visible()
+
+
+def test_tema_diingat(page):
+    before = page.evaluate("document.documentElement.dataset.theme")
+    page.click("#tema")
+    page.reload()
+    assert page.evaluate("document.documentElement.dataset.theme") != before
+
+
+@pytest.mark.parametrize("width", [320, 390, 768, 1280])
+def test_halaman_tidak_melebar_ke_samping(page, width):
+    page.set_viewport_size({"width": width, "height": 780})
+    for view in ("kamera", "foto", "bandingkan", "tersimpan", "tentang"):
+        page.evaluate("v => (location.hash = v)", view)
+        expect(page.locator(f"#view-{view}")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth") <= width, view
+        small = page.evaluate(
+            """() => [...document.querySelectorAll("button, .btn, .tabs a")]
+                .filter((e) => e.offsetParent && e.getBoundingClientRect().height < 40)
+                .map((e) => e.textContent.trim())"""
+        )
+        assert small == [], view
