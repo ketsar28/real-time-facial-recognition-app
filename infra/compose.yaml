@@ -1,0 +1,24 @@
+# Dipakai di VPS. Image sudah jadi dari GitHub, jadi server tidak perlu membuatnya.
+# Batas CPU dan memori menjaga supaya aplikasi lain di server yang sama tidak terganggu.
+name: kenali-wajah
+services:
+  wajah:
+    image: ghcr.io/ketsar28/kenali-wajah:${WAJAH_TAG:?isi WAJAH_TAG di .env, misalnya 2.0.0}
+    ports:
+      - "127.0.0.1:3200:8000"
+    environment:
+      WORK_CONCURRENCY: "1"
+      MODEL_THREADS: "1"
+    cpus: 1
+    cpu_shares: 256
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 100
+    restart: unless-stopped
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "3" }
