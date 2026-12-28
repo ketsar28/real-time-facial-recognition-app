@@ -1,0 +1,42 @@
+# Pengujian
+
+| Kelompok | Letak | Yang diperiksa |
+| --- | --- | --- |
+| Unit | `tests/test_engine.py`, `test_imageio.py`, `test_models.py`, `test_capacity.py` | Perhitungan, pembacaan foto, unduhan model, antrean, dan hasil model pada foto contoh |
+| API | `tests/test_api.py` | Setiap alamat, isi jawaban, batas ukuran, semua kode galat, dan header keamanan |
+| JavaScript | `tests/js/` | Pelacakan wajah, pencocokan nama, label, dan CSV |
+| Antarmuka | `tests/browser/` | Alur pengguna di Google Chrome dengan kamera tiruan |
+
+## Menjalankan
+
+```bash
+python -m pytest                       # semua test Python
+python -m pytest -m "not browser"      # tanpa membuka Chrome
+python -m pytest -m browser            # hanya antarmuka
+python -m pytest -k bandingkan         # hanya yang namanya cocok
+python -m pytest -m "not browser" --cov=app --cov-report=term-missing
+node --test "tests/js/*.test.js"
+```
+
+Test memakai model sungguhan, bukan tiruan, jadi `python -m app.models` harus sudah pernah dijalankan.
+
+## Yang diuji di antarmuka
+
+- Kamera menyala, wajah dilacak, nama disimpan lalu langsung dikenali, dan kamera benar-benar mati saat pindah halaman
+- Izin kamera ditolak
+- Foto dipilih, diseret, dan ditempel, lalu diperbesar, diganti, dihapus, dan diunduh
+- Berkas rusak dan foto tanpa wajah
+- Dua foto dibandingkan
+- Wajah tersimpan tetap ada setelah halaman dimuat ulang, diganti namanya, dikenali di foto lain, dan dihapus
+- Halaman tidak melebar ke samping dan tombolnya cukup besar di lebar 320, 390, 768, dan 1280 piksel
+- Tidak ada galat JavaScript di semua alur di atas
+
+## Pemeriksaan otomatis
+
+`.github/workflows/periksa.yml` berjalan setiap push: gaya kode, semua test di atas, lalu build image Docker dan mencoba container-nya dengan foto contoh.
+
+## Yang belum diuji
+
+- **Performa di bawah beban.** Belum ada pengukuran untuk banyak pengguna sekaligus.
+- **Akurasi pada data besar.** Hasil model hanya dibandingkan dengan belasan foto. Angka akurasi resmi ada di halaman masing-masing model.
+- **Kamera di HP sungguhan**, Safari, dan Firefox. Test otomatis hanya memakai Chrome.
