@@ -1,0 +1,219 @@
+import { analyze } from "./api.js";
+import { faceCard } from "./cards.js";
+import { $, askName, h, openDialog, toast } from "./dom.js";
+import { drawFaces, faceThumb, fitCanvas } from "./draw.js";
+import { download, fetchSample, loadImage, pickFiles, preparePhoto } from "./files.js";
+import { ageShort, recognize, toCsv } from "./format.js";
+import { addSample, onPeople, people } from "./people.js";
+
+const MAX_PHOTOS = 20;
+const photos = []; // { name, blob, url, width, height, state, faces, error, image }
+let current = null;
+let highlighted = null;
+let queue = Promise.resolve();
+
+const image = $("#photo-image");
+const overlay = $("#photo-overlay");
+
+const title = (face, i) => face.name ?? `${i + 1}${face.age ? ` · ${ageShort(face.age)}` : ""}`;
+const marks = (photo) =>
+  (photo.faces ?? []).map((f, i) => ({
+    box: f.box, title: title(f, i), emotion: f.emotion.label, dim: highlighted !== null && highlighted !== i,
+  }));
+
+function nameFaces(photo) {
+  for (const face of photo.faces ?? []) face.name = recognize(face.embedding, people())?.name ?? null;
+}
+
+export async function addPhotos(files, { replace = null } = {}) {
+  const room = MAX_PHOTOS - photos.length + (replace ? 1 : 0);
+  if (files.length > room) toast(`Paling banyak ${MAX_PHOTOS} foto sekaligus. Sisanya dilewati.`);
+  let first = null;
+  for (const file of files.slice(0, room)) {
+    try {
+      const photo = { ...(await preparePhoto(file)), state: "antre", faces: null, error: "" };
+      const at = replace ? photos.indexOf(replace) : -1;
+      if (at >= 0) {
+        URL.revokeObjectURL(replace.url);
+        photos.splice(at, 1, photo);
+        replace = null;
+      } else photos.push(photo);
+      if (!first) {
+        first = photo;
+        current = photo;
+      }
+      queue = queue.then(() => read(photo));
+      render();
+    } catch (e) {
+      toast(e.message);
+    }
+  }
+}
+
+async function read(photo) {
+  if (!photos.includes(photo)) return;
+  photo.state = "dibaca";
+  if (photo === current) render();
+  try {
+    photo.image = await loadImage(photo.url);
+    const result = await analyze(photo.blob, { embedding: true });
+    photo.faces = result.faces.map((f) => ({ ...f, thumb: faceThumb(photo.image, f.box) }));
+    photo.state = "selesai";
+    nameFaces(photo);
+  } catch (e) {
+    photo.state = "gagal";
+    photo.error = e.message;
+  }
+  if (photo === current) render();
+}
+
+function remove(photo) {
+  const at = photos.indexOf(photo);
+  photos.splice(at, 1);
+  URL.revokeObjectURL(photo.url);
+  current = photos[Math.min(at, photos.length - 1)] ?? null;
+  render();
+}
+
+function paint() {
+  if (!current || !image.clientWidth) return;
+  overlay.style.width = `${image.clientWidth}px`;
+  overlay.style.height = `${image.clientHeight}px`;
+  const ctx = fitCanvas(overlay);
+  drawFaces(ctx, marks(current), {
+    scale: image.clientWidth / current.width, font: Math.max(12, Math.min(17, image.clientWidth / 56)),
+  });
+}
+
+function render() {
+  highlighted = null;
+  $("#photo-empty").hidden = Boolean(current);
+  $("#photo-work").hidden = !current;
+  if (!current) return;
+  if (image.src !== current.url) image.src = current.url;
+  image.alt = current.name;
+
+  const { state, faces, error } = current;
+  const working = state === "antre" || state === "dibaca";
+  const status = $("#photo-status");
+  status.hidden = !working;
+  status.textContent = "Membaca foto";
+  $("#photo-count").textContent = working
+    ? "Membaca foto"
+    : state === "gagal" ? "Foto ini belum terbaca" : faces.length ? `${faces.length} wajah ditemukan` : "Tidak ada wajah yang ditemukan";
+  const problem = $("#photo-problem");
+  problem.textContent = error || (faces?.length === 0 ? "Coba foto yang lebih terang, dengan wajah menghadap depan dan tidak terlalu kecil." : "");
+  problem.hidden = !problem.textContent;
+  $("#photo-save").disabled = $("#photo-csv").disabled = !faces?.length;
+
+  $("#photo-faces").replaceChildren(
+    ...(faces ?? []).map((face, i) =>
+      faceCard(face, {
+        number: i + 1,
+        onsave: () => save(face),
+        onhover: (on) => {
+          highlighted = on ? i : null;
+          paint();
+        },
+      }),
+    ),
+  );
+  const strip = photos.map((photo) =>
+    h("li", {}, h(
+      "button",
+      { type: "button", "aria-label": `Lihat ${photo.name}`, "aria-current": photo === current ? "true" : null, onclick: () => ((current = photo), render()) },
+      h("img", { src: photo.url, alt: "" }),
+    )),
+  );
+  if (photos.length < MAX_PHOTOS)
+    strip.push(h("li", {}, h("button", { type: "button", class: "add", onclick: () => pickFiles(true, addPhotos) }, "Tambah foto")));
+  $("#photo-strip").replaceChildren(...strip);
+  paint();
+}
+
+async function save(face) {
+  const name = await askName({
+    title: "Simpan nama wajah ini", preview: face.thumb, names: people().map((p) => p.name),
+    hint: "Disimpan di browser ini saja. Pastikan orangnya setuju.",
+  });
+  if (!name) return;
+  try {
+    const { added } = await addSample(name, face.embedding, face.thumb);
+    toast(added ? `Contoh wajah ${name} ditambahkan.` : `${name} tersimpan dan akan dikenali mulai sekarang.`);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function annotated(photo) {
+  const canvas = h("canvas", { width: photo.width, height: photo.height });
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(photo.image, 0, 0);
+  drawFaces(ctx, marks(photo), { font: Math.max(14, photo.width / 70) });
+  return canvas;
+}
+
+const baseName = (photo) => photo.name.replace(/\.[^.]+$/, "");
+
+function saveImage(photo) {
+  annotated(photo).toBlob((blob) => download(blob, `${baseName(photo)}-hasil.png`), "image/png");
+}
+
+function saveCsv() {
+  const rows = [["foto", "wajah", "nama", "usia", "keyakinan_usia", "gender", "keyakinan_gender", "ekspresi", "keyakinan_ekspresi", "x", "y", "lebar", "tinggi"]];
+  for (const photo of photos)
+    (photo.faces ?? []).forEach((f, i) =>
+      rows.push([
+        photo.name, i + 1, f.name, f.age.label === "70+" ? "70 ke atas" : f.age.label.replace("-", " sampai "), f.age.confidence,
+        f.gender.label, f.gender.confidence, f.emotion.label, f.emotion.confidence,
+        ...["x", "y", "width", "height"].map((k) => Math.round(f.box[k])),
+      ]),
+    );
+  download(new Blob([toCsv(rows)], { type: "text/csv" }), "hasil-wajah.csv");
+}
+
+function enlarge() {
+  const photo = current;
+  const picture = photo.faces?.length ? annotated(photo) : h("img", { src: photo.url, alt: photo.name });
+  picture.classList.add("dialog-photo");
+  const act = (fn) => () => {
+    dialog.close();
+    fn();
+  };
+  const dialog = openDialog({
+    title: photo.name, wide: true,
+    body: h("div", {}, picture, h(
+      "div",
+      { class: "stage-bar" },
+      h("button", { class: "btn", type: "button", onclick: act(replaceCurrent) }, "Ganti"),
+      h("button", { class: "btn", type: "button", onclick: act(() => remove(photo)) }, "Hapus"),
+    )),
+  });
+}
+
+function replaceCurrent() {
+  const photo = current;
+  pickFiles(false, (files) => addPhotos(files, { replace: photo }));
+}
+
+export function setup() {
+  $("#photo-pick").addEventListener("click", () => pickFiles(true, addPhotos));
+  $("#photo-sample").addEventListener("click", async () => {
+    try {
+      await addPhotos([await fetchSample("contoh-kelompok")]);
+    } catch (e) {
+      toast(e.message);
+    }
+  });
+  $("#photo-stage").addEventListener("click", enlarge);
+  $("#photo-replace").addEventListener("click", replaceCurrent);
+  $("#photo-remove").addEventListener("click", () => remove(current));
+  $("#photo-save").addEventListener("click", () => saveImage(current));
+  $("#photo-csv").addEventListener("click", saveCsv);
+  image.addEventListener("load", paint);
+  new ResizeObserver(paint).observe(image);
+  onPeople(() => {
+    photos.forEach(nameFaces);
+    if (current) render();
+  });
+}
