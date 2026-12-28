@@ -1,0 +1,289 @@
+"""Server web dan API pengenalan wajah."""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Annotated, Literal
+
+import numpy as np
+from fastapi import FastAPI, File, Query, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException
+from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from app import engine as eng
+from app.capacity import Busy, WorkQueue
+from app.config import settings
+from app.imageio import ImageError, load_bgr
+from app.models import MODELS
+from app.schemas import (
+    AnalyzeResponse,
+    CompareResponse,
+    CompareSide,
+    ErrorResponse,
+    InfoResponse,
+    ModelInfo,
+    Size,
+    face_out,
+)
+
+VERSION = "2.0.0"
+log = logging.getLogger("wajah")
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str) -> None:
+        super().__init__(message)
+        self.status, self.code, self.message = status, code, message
+
+
+def error(status: int, code: str, message: str, headers: dict[str, str] | None = None) -> JSONResponse:
+    return JSONResponse({"error": {"code": code, "message": message}}, status, headers)
+
+
+def too_large(limit: int) -> str:
+    return f"Foto terlalu besar. Batasnya {limit // 1024 // 1024} MB per foto."
+
+
+class BodyLimit:
+    """Tolak kiriman yang terlalu besar sebelum isinya dibaca."""
+
+    def __init__(self, app: ASGIApp, per_file: int) -> None:
+        self.app, self.per_file = app, per_file
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+        files = 2 if scope["path"] == "/api/compare" else 1
+        limit = self.per_file * files + 64 * 1024  # ruang untuk pembungkus multipart
+        length = dict(scope["headers"]).get(b"content-length", b"").decode("latin-1")
+        if not length.isdigit():
+            refusal = error(411, "length_required", "Ukuran kiriman tidak disebutkan.")
+            return await refusal(scope, receive, send)
+        if int(length) > limit:
+            refusal = error(413, "file_too_large", too_large(self.per_file))
+            return await refusal(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
+CSP = (
+    "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; "
+    "style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; "
+    "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
+# Halaman dokumentasi bawaan FastAPI memuat tampilannya dari jsDelivr.
+CSP_DOCS = (
+    "default-src 'self'; img-src 'self' data: https://fastapi.tiangolo.com; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; frame-ancestors 'none'"
+)
+
+
+class SecurityHeaders:
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        path = scope["path"]
+        if path.startswith("/api/"):
+            cache = "no-store"
+        elif path.startswith("/fonts/"):
+            cache = "public, max-age=31536000, immutable"
+        elif path.startswith("/img/"):
+            cache = "public, max-age=86400"
+        else:
+            cache = "no-cache"  # boleh disimpan, tetapi selalu ditanyakan dulu ke server
+        extra = {
+            "Content-Security-Policy": CSP_DOCS if path == "/api/docs" else CSP,
+            "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Cache-Control": cache,
+        }
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message["headers"] = [
+                    *message.get("headers", []),
+                    *((k.lower().encode(), v.encode()) for k, v in extra.items()),
+                ]
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    app.state.engine = await run_in_threadpool(eng.FaceEngine)
+    app.state.queue = WorkQueue(settings.concurrency, settings.max_waiting, settings.queue_timeout)
+    # Panggilan pertama selalu paling lambat, jadi dilakukan sebelum ada pengunjung.
+    await run_in_threadpool(app.state.engine.analyze, np.zeros((320, 320, 3), np.uint8))
+    yield
+
+
+app = FastAPI(
+    title="Kenali Wajah API",
+    version=VERSION,
+    description="Deteksi wajah, perkiraan usia dan gender, ekspresi, dan pencocokan dua foto. "
+    "Foto diproses di memori dan tidak disimpan.",
+    lifespan=lifespan,
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
+app.add_middleware(BodyLimit, per_file=settings.max_upload_bytes)
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.add_middleware(SecurityHeaders)
+
+
+@app.exception_handler(ApiError)
+async def on_api_error(_: Request, e: ApiError) -> JSONResponse:
+    return error(e.status, e.code, e.message)
+
+
+@app.exception_handler(ImageError)
+async def on_image_error(_: Request, e: ImageError) -> JSONResponse:
+    return error(422, "image_invalid", str(e))
+
+
+@app.exception_handler(Busy)
+async def on_busy(_: Request, __: Busy) -> JSONResponse:
+    return error(503, "busy", "Server sedang ramai. Coba lagi sebentar lagi.", {"Retry-After": "3"})
+
+
+@app.exception_handler(RequestValidationError)
+async def on_validation_error(_: Request, e: RequestValidationError) -> JSONResponse:
+    fields = ", ".join(sorted({str(i["loc"][-1]) for i in e.errors()}))
+    return error(422, "request_invalid", f"Isian belum benar: {fields}.")
+
+
+@app.exception_handler(HTTPException)
+async def on_http_error(request: Request, e: HTTPException) -> Response:
+    messages = {404: "Alamat ini tidak ada.", 405: "Metode ini tidak didukung di alamat ini."}
+    message = messages.get(e.status_code, str(e.detail))
+    return error(e.status_code, f"http_{e.status_code}", message, e.headers)
+
+
+@app.exception_handler(Exception)
+async def on_unexpected(_: Request, e: Exception) -> JSONResponse:
+    log.exception("Kesalahan tak terduga", exc_info=e)
+    return error(500, "internal", "Ada gangguan di server. Coba lagi.")
+
+
+ERRORS: dict[int | str, dict] = {
+    code: {"model": ErrorResponse, "description": text}
+    for code, text in {
+        413: "Foto terlalu besar",
+        422: "Foto atau isian tidak bisa dipakai",
+        503: "Server sedang ramai",
+    }.items()
+}
+
+
+@app.get("/api/health", tags=["Sistem"], summary="Cek server")
+async def health() -> dict[str, str]:
+    return {"status": "ok", "version": VERSION}
+
+
+@app.get("/api/info", tags=["Sistem"], summary="Batas dan model yang dipakai")
+async def info() -> InfoResponse:
+    return InfoResponse(
+        version=VERSION,
+        max_upload_mb=settings.max_upload_mb,
+        max_faces=settings.max_faces,
+        match_threshold=eng.MATCH_THRESHOLD,
+        maybe_threshold=eng.MAYBE_THRESHOLD,
+        emotions=list(eng.EMOTIONS),
+        models=[ModelInfo(file=m.file, task=m.task, license=m.license) for m in MODELS.values()],
+    )
+
+
+async def read_upload(file: UploadFile) -> bytes:
+    data = await file.read()
+    if len(data) > settings.max_upload_bytes:
+        raise ApiError(413, "file_too_large", too_large(settings.max_upload_bytes))
+    return data
+
+
+def _size(image: np.ndarray) -> Size:
+    return Size(width=image.shape[1], height=image.shape[0])
+
+
+@app.post("/api/analyze", tags=["Wajah"], summary="Analisis semua wajah di satu foto", responses=ERRORS)
+async def analyze(
+    request: Request,
+    file: Annotated[UploadFile, File(description="JPG, PNG, WebP, atau BMP")],
+    mode: Annotated[
+        Literal["full", "detect"], Query(description="detect hanya mencari letak wajah, jauh lebih cepat")
+    ] = "full",
+    embedding: Annotated[bool, Query(description="Sertakan 128 angka untuk pencocokan")] = False,
+) -> AnalyzeResponse:
+    data = await read_upload(file)
+    engine: eng.FaceEngine = request.app.state.engine
+
+    def work() -> AnalyzeResponse:
+        started = time.perf_counter()
+        image = load_bgr(data)
+        faces = engine.analyze(image, attributes=mode == "full", embedding=embedding)
+        return AnalyzeResponse(
+            image=_size(image),
+            faces=[face_out(f) for f in faces],
+            duration_ms=round((time.perf_counter() - started) * 1000),
+        )
+
+    return await run_in_threadpool(request.app.state.queue.run, work)
+
+
+@app.post("/api/compare", tags=["Wajah"], summary="Bandingkan wajah di dua foto", responses=ERRORS)
+async def compare(
+    request: Request,
+    first: Annotated[UploadFile, File(description="Foto pertama")],
+    second: Annotated[UploadFile, File(description="Foto kedua")],
+) -> CompareResponse:
+    uploads = [await read_upload(first), await read_upload(second)]
+    engine: eng.FaceEngine = request.app.state.engine
+
+    def work() -> CompareResponse:
+        started = time.perf_counter()
+        sides, vectors = [], []
+        for name, data in zip(("pertama", "kedua"), uploads, strict=True):
+            image = load_bgr(data)
+            faces = engine.detect(image)
+            if not faces:
+                message = f"Tidak ada wajah di foto {name}. Pakai foto yang wajahnya terlihat jelas."
+                raise ApiError(422, "face_not_found", message)
+            face = max(faces, key=lambda f: f.box[2] * f.box[3])
+            engine.read_embedding(image, face)
+            vectors.append(face.embedding)
+            out = face_out(face)
+            out.embedding = None
+            sides.append(CompareSide(image=_size(image), faces_found=len(faces), face=out))
+        score = eng.similarity(*vectors)
+        return CompareResponse(
+            similarity=round(score, 4),
+            verdict=eng.verdict(score),
+            first=sides[0],
+            second=sides[1],
+            duration_ms=round((time.perf_counter() - started) * 1000),
+        )
+
+    return await run_in_threadpool(request.app.state.queue.run, work)
+
+
+@app.get("/api/analyze", include_in_schema=False)
+@app.get("/api/compare", include_in_schema=False)
+async def post_only() -> None:
+    raise ApiError(405, "method_not_allowed", "Kirim fotonya dengan metode POST. Contohnya ada di /api/docs.")
+
+
+app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
