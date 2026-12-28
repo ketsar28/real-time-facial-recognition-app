@@ -1,46 +1,109 @@
-# 🤖 Real-Time Face Analysis Web App
+# Kenali Wajah
 
-Aplikasi web canggih yang dibangun menggunakan Streamlit dan OpenCV untuk melakukan analisis wajah secara *real-time* langsung dari browser kamu. Aplikasi ini mampu mendeteksi wajah, kemudian memperkirakan usia, gender, dan ekspresi emosi secara bersamaan.
+Aplikasi web yang membaca wajah langsung dari kamera atau foto: letak wajah, perkiraan usia dan gender, ekspresi, serta nama orang yang sudah disimpan. Semua fitur juga tersedia lewat REST API.
 
----
+![Kamera menyala dan tujuh wajah terbaca](docs/gambar/kamera.webp)
 
-## 🌟 Fitur Utama
+**Pertama kali menjalankan proyek ini?** Ikuti [panduan lengkap](docs/PANDUAN.md): pasang alat, jalankan, Docker, deploy, sampai mengatasi masalah.
 
--   **Deteksi Wajah Real-Time**: Mendeteksi satu atau beberapa wajah secara bersamaan dari streaming webcam.
--   **Estimasi Usia**: Memperkirakan rentang usia dari setiap wajah yang terdeteksi.
--   **Prediksi Gender**: Mengenali gender (Pria/Wanita).
--   **Analisis Emosi**: Mengenali 8 ekspresi emosi dasar (Netral, Senang, Kaget, Sedih, Marah, Jijik, Takut, Penghinaan).
--   **Antarmuka Interaktif**: Dibangun dengan Streamlit untuk pengalaman pengguna yang mulus dan responsif.
--   **Desain Modern**: Tampilan antarmuka bertema gelap yang elegan dan nyaman di mata.
+## Menjalankan di komputer
 
----
+Perlu Python 3.11 atau lebih baru.
 
-## 🛠️ Teknologi yang Digunakan
-
--   **Bahasa**: Python
--   **Framework Web**: Streamlit
--   **Computer Vision**: OpenCV
--   **Streaming Video**: Streamlit-WebRTC
--   **Numerik**: NumPy
--   **Model AI**:
-    -   Haar Cascades (Deteksi Wajah)
-    -   Caffe Models (Usia & Gender)
-    -   ONNX Model (Emosi)
-
----
-
-## 🚀 Cara Menjalankan Proyek Secara Lokal
-
-Ikuti langkah-langkah di bawah ini untuk menjalankan aplikasi di komputer kamu.
-
-### 1. Prasyarat
-
--   Pastikan sudah menginstal [Python](https://www.python.org/downloads/) versi 3.8 atau yang lebih baru.
--   Disarankan menggunakan manajer paket seperti [Anaconda](https://www.anaconda.com/products/distribution) untuk mengelola *environment*.
-
-### 2. Kloning Repositori
-
-Buka terminal atau Git Bash dan kloning repositori ini:
 ```bash
 git clone https://github.com/ketsar28/real-time-facial-recognition-app.git
 cd real-time-facial-recognition-app
+python -m venv .venv
+.venv\Scripts\activate            # Windows
+# source .venv/bin/activate       # macOS dan Linux
+pip install -r requirements.txt
+python -m app
+```
+
+Buka <http://localhost:8000>. Saat pertama kali dijalankan, empat model (sekitar 160 MB) diunduh otomatis.
+
+Lebih suka Docker? Cukup `docker compose up --build`.
+
+## Fitur
+
+| Halaman | Isi |
+| --- | --- |
+| **Kamera** | Pelacakan banyak wajah sekaligus, usia, gender, ekspresi, dan nama. Ada grafik ekspresi 60 detik terakhir, ambil foto, ganti kamera, dan layar penuh |
+| **Foto** | Sampai 20 foto sekaligus. Pilih, seret ke mana saja, atau tempel dengan Ctrl + V. Foto bisa diperbesar, diganti, dan dihapus. Hasilnya bisa diunduh sebagai gambar atau CSV |
+| **Bandingkan** | Memeriksa apakah dua foto menampilkan orang yang sama, lengkap dengan nilai kemiripannya |
+| **Tersimpan** | Daftar orang yang dikenali. Satu orang bisa punya sampai lima contoh wajah. Datanya hanya ada di browser |
+| **Tentang** | Cara kerja, batas akurasi, dan privasi |
+
+Tampilan menyesuaikan HP, tablet, dan laptop, punya tema terang dan gelap, dan bisa dipakai dengan keyboard.
+
+| Foto | Bandingkan |
+| --- | --- |
+| ![Hasil analisis foto kelompok](docs/gambar/foto.webp) | ![Hasil perbandingan dua foto](docs/gambar/bandingkan.webp) |
+
+## Teknologi
+
+| Bagian | Yang dipakai |
+| --- | --- |
+| Server dan API | Python 3.11, FastAPI, Uvicorn |
+| Pengolahan gambar | OpenCV 5, Pillow, NumPy, ONNX Runtime |
+| Antarmuka | HTML, CSS, dan JavaScript tanpa framework dan tanpa proses build |
+| Penyimpanan wajah | IndexedDB di browser pengguna |
+| Test | pytest, Playwright, test runner bawaan Node.js |
+| Rilis | Docker, GitHub Actions |
+
+Model yang dipakai:
+
+| Model | Tugas | Lisensi |
+| --- | --- | --- |
+| [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) | Mencari letak wajah dan lima titik wajah | MIT |
+| [FairFace](https://github.com/dchen236/FairFace) ([versi ONNX](https://github.com/yakhyo/fairface-onnx)) | Rentang usia dan gender | CC BY 4.0 |
+| [FER+](https://github.com/onnx/models/tree/main/validated/vision/body_analysis/emotion_ferplus) | Delapan ekspresi | MIT |
+| [SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) | Mencocokkan wajah | Apache-2.0 |
+
+## API
+
+```bash
+curl -F "file=@foto.jpg" http://localhost:8000/api/analyze
+curl -F "first=@a.jpg" -F "second=@b.jpg" http://localhost:8000/api/compare
+```
+
+Penjelasan tiap alamat, isi jawaban, dan kode galat ada di [docs/api.md](docs/api.md). Dokumentasi yang bisa langsung dicoba ada di `/api/docs`.
+
+## Test
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest                     # unit, API, dan antarmuka (perlu Google Chrome)
+python -m pytest -m "not browser"    # unit dan API saja, beberapa detik
+node --test "tests/js/*.test.js"     # logika antarmuka, perlu Node.js 22
+```
+
+Rinciannya ada di [docs/pengujian.md](docs/pengujian.md). Setiap push diperiksa otomatis oleh GitHub Actions, termasuk build image Docker.
+
+## Susunan folder
+
+```
+app/            server, API, dan mesin analisis
+web/            antarmuka (HTML, CSS, JavaScript, font, foto contoh)
+models/         model hasil unduhan, tidak ikut disimpan di git
+tests/          unit test, test API, test JavaScript, dan test browser
+docs/           dokumentasi
+```
+
+## Batas dan privasi
+
+- Usia, gender, dan ekspresi adalah **perkiraan dari penampilan** dan bisa meleset. Pencocokan wajah juga bisa salah. Jangan dipakai untuk absensi, membuka kunci, atau membuktikan identitas.
+- Aplikasi tidak bisa membedakan orang asli dari fotonya.
+- Foto diproses di memori server lalu dibuang. Nama dan data wajah tersimpan hanya ada di browser pengguna.
+- Simpan wajah orang lain hanya kalau orangnya setuju.
+
+## Dokumentasi
+
+| Dokumen | Isi |
+| --- | --- |
+| [Panduan lengkap](docs/PANDUAN.md) | Menjalankan, pengaturan, Docker, deploy, membatalkan rilis, dan mengatasi masalah |
+| [Arsitektur](docs/arsitektur.md) | Alur data, tugas tiap berkas, dan alasan di balik keputusan |
+| [API](docs/api.md) | Semua alamat, parameter, jawaban, dan galat |
+| [Pengujian](docs/pengujian.md) | Apa yang diuji, cara menjalankannya, dan apa yang belum |
+
+Foto contoh berasal dari NASA dan hanya dipakai sebagai ilustrasi. NASA tidak terkait dengan proyek ini. Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) memakai lisensi OFL.
