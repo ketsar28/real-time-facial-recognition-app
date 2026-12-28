@@ -1,1 +1,0 @@
-web: streamlit run webapp_upload.py --server.port=$PORT --server.address=0.0.0.0 --server.headless=true --browser.serverAddress="0.0.0.0"
