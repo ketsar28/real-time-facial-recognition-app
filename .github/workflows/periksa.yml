@@ -1,0 +1,57 @@
+name: Periksa
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: periksa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: models/*.onnx
+          key: models-${{ hashFiles('app/models.py') }}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m app.models
+      - name: Gaya kode
+        run: ruff check . && ruff format --check .
+      - name: Test JavaScript
+        run: node --test "tests/js/*.test.js"
+      - name: Unit test dan test API
+        run: python -m pytest -m "not browser" --cov=app
+      - name: Test antarmuka di Chrome
+        run: python -m pytest -m browser
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait --wait-timeout 90
+      - name: Coba container
+        run: |
+          curl -fsS http://localhost:8000/ | grep -q "Kenali Wajah"
+          curl -fsS -F file=@web/img/contoh-kelompok.jpg http://localhost:8000/api/analyze \
+            | python3 -c "import json, sys; n = len(json.load(sys.stdin)['faces']); print(n, 'wajah'); assert n == 7"
+          docker stats --no-stream --format "Memori: {{.MemUsage}}"
+          docker images --format "Ukuran: {{.Repository}} {{.Size}}"
+      - if: failure()
+        run: docker compose logs
