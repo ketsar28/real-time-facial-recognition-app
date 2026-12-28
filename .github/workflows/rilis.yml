@@ -10,23 +10,31 @@ permissions:
   contents: read
   packages: write
 
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/kenali-wajah
+
 jobs:
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Buat, coba, lalu simpan image
-        env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/kenali-wajah
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Cocokkan nomor versi
         run: |
           VERSI="${GITHUB_REF_NAME#v}"
-          grep -q "^VERSION = \"$VERSI\"$" app/main.py || { echo "VERSION di app/main.py belum $VERSI"; exit 1; }
-          docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t "$IMAGE:$VERSI" .
+          grep -q "^VERSION = \"$VERSI\"$" app/main.py || { echo "::error::VERSION di app/main.py belum $VERSI"; exit 1; }
+          echo "VERSI=$VERSI" >> "$GITHUB_ENV"
+      - name: Buat image
+        run: docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t "$IMAGE:$VERSI" .
+      - name: Coba image dengan batas yang sama seperti di server
+        run: |
           docker run -d --name coba -p 8000:8000 --cpus 1 --memory 768m "$IMAGE:$VERSI"
-          for i in $(seq 30); do curl -fsS http://localhost:8000/api/health && break; sleep 1; done
-          curl -fsS -F file=@web/img/contoh-kelompok.jpg http://localhost:8000/api/analyze \
-            | python3 -c "import json, sys; assert len(json.load(sys.stdin)['faces']) == 7"
-          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE:$VERSI"
+          timeout 60 sh -c 'until curl -fsS http://localhost:8000/api/health; do sleep 1; done'
+          curl -fsS -F file=@web/img/contoh-kelompok.jpg http://localhost:8000/api/analyze -o hasil.json
+          python3 -c "import json; n = len(json.load(open('hasil.json'))['faces']); print(n, 'wajah'); assert n == 7"
+      - if: failure()
+        run: docker logs coba 2>&1 | tail -20 | sed 's/^/::error::/'
+      - name: Masuk ke tempat penyimpanan image
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Simpan image
+        run: docker push "$IMAGE:$VERSI" 2>&1 | tee push.log; test "${PIPESTATUS[0]}" = 0 || { echo "::error::$(tail -1 push.log)"; exit 1; }
