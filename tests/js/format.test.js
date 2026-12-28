@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { EMOTIONS, MATCH, MAYBE, ageText, csvCell, genderText, noteText, recognize, similarity, toCsv, topEmotions } from "../../web/js/format.js";
+
+test("batas dan daftar ekspresi sama dengan yang dipakai server", () => {
+  const engine = readFileSync(new URL("../../app/engine.py", import.meta.url), "utf8");
+  assert.equal(Number(engine.match(/^MATCH_THRESHOLD = ([\d.]+)/m)[1]), MATCH);
+  assert.equal(Number(engine.match(/^MAYBE_THRESHOLD = ([\d.]+)/m)[1]), MAYBE);
+  const names = [...engine.match(/^EMOTIONS = \((.+)\)/m)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(names, Object.keys(EMOTIONS));
+});
+
+test("kemiripan", () => {
+  assert.equal(similarity([1, 0], [5, 0]), 1);
+  assert.equal(similarity([1, 0], [0, 1]), 0);
+  assert.equal(similarity([0, 0], [1, 1]), 0);
+});
+
+test("pengenalan memilih yang paling mirip dan menolak yang di bawah batas", () => {
+  const people = [
+    { id: "1", name: "Sari", samples: [{ embedding: [1, 0] }, { embedding: [0.9, 0.1] }] },
+    { id: "2", name: "Budi", samples: [{ embedding: [0, 1] }] },
+  ];
+  assert.equal(recognize([0.1, 1], people).name, "Budi");
+  assert.equal(recognize([1, 0.05], people).name, "Sari");
+  assert.equal(recognize([-1, -1], people), null);
+  assert.equal(recognize(null, people), null);
+  assert.equal(recognize([1, 0], []), null);
+});
+
+test("teks usia, gender, dan catatan", () => {
+  assert.equal(ageText({ min: 30, max: 39 }), "30 sampai 39 tahun");
+  assert.equal(ageText({ min: 70, max: null }), "70 tahun ke atas");
+  assert.equal(genderText({ label: "pria", confidence: 0.99 }), "pria");
+  assert.equal(genderText({ label: "wanita", confidence: 0.6 }), "wanita, kurang yakin");
+  assert.equal(noteText([]), "");
+  assert.match(noteText(["kecil", "menoleh"]), /terlalu kecil dan wajahnya menoleh/);
+});
+
+test("ekspresi diurutkan dari yang terbesar", () => {
+  assert.deepEqual(topEmotions({ a: 0.1, b: 0.7, c: 0.2 }, 2), [["b", 0.7], ["c", 0.2]]);
+});
+
+test("isi CSV aman dibuka di Excel", () => {
+  assert.equal(csvCell("=HYPERLINK(1)"), "'=HYPERLINK(1)");
+  assert.equal(csvCell("@nama"), "'@nama");
+  assert.equal(csvCell(-1.5), "-1.5");
+  assert.equal(csvCell('Budi "Bud", S.T.'), '"Budi ""Bud"", S.T."');
+  assert.equal(csvCell(null), "");
+  assert.equal(toCsv([["a", 1]]), "\ufeffa,1\r\n");
+});
