@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kenali Wajah: baca wajah langsung dari kamera</title>
+    <meta name="description" content="Kenali wajah dari kamera atau foto: perkiraan usia, gender, ekspresi, dan nama orang yang sudah disimpan. Foto tidak disimpan di server." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kenali Wajah" />
+    <meta property="og:description" content="Baca usia, gender, ekspresi, dan nama langsung dari kamera atau foto." />
+    <meta property="og:image" content="/img/bagikan.jpg" />
+    <meta property="og:locale" content="id_ID" />
+    <meta name="theme-color" content="#eeeeea" />
+    <link rel="icon" href="/img/ikon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script src="/js/theme.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#isi">Langsung ke isi</a>
+    <header class="top">
+      <a class="brand" href="#kamera"><img src="/img/ikon.svg" width="28" height="28" alt="" />Kenali Wajah</a>
+      <nav class="tabs" aria-label="Menu utama">
+        <a href="#kamera">Kamera</a>
+        <a href="#foto">Foto</a>
+        <a href="#bandingkan">Bandingkan</a>
+        <a href="#tersimpan">Tersimpan</a>
+        <a href="#tentang">Tentang</a>
+      </nav>
+      <button class="btn btn-quiet" id="tema" type="button">Mode gelap</button>
+    </header>
+
+    <main id="isi" tabindex="-1">
+      <noscript><p class="notice">Halaman ini memerlukan JavaScript untuk membaca kamera dan foto.</p></noscript>
+
+      <section class="view" id="view-kamera" hidden>
+        <div class="workbench">
+          <div class="stage-wrap">
+            <div class="stage" id="cam-stage">
+              <img id="cam-idle" src="/img/contoh-kelompok.jpg" width="1600" height="1203" alt="Contoh: tujuh awak stasiun luar angkasa, wajah mereka ditandai satu per satu" />
+              <video id="cam-video" playsinline muted hidden></video>
+              <canvas id="cam-overlay" aria-hidden="true"></canvas>
+              <p class="stage-status" id="cam-status" hidden></p>
+            </div>
+            <div class="stage-bar" id="cam-bar" hidden>
+              <button class="btn btn-main" id="cam-shot" type="button">Ambil foto</button>
+              <button class="btn" id="cam-stop" type="button">Matikan kamera</button>
+              <button class="btn" id="cam-flip" type="button" hidden>Ganti kamera</button>
+              <button class="btn" id="cam-full" type="button">Layar penuh</button>
+            </div>
+            <section class="timeline" id="cam-timeline" hidden aria-labelledby="judul-riwayat">
+              <div class="timeline-head">
+                <h2 id="judul-riwayat">Ekspresi 60 detik terakhir</h2>
+                <p id="cam-summary">Belum ada data.</p>
+              </div>
+              <div class="ticks" id="cam-ticks" aria-hidden="true"></div>
+              <ul class="legend" id="cam-legend"></ul>
+            </section>
+          </div>
+
+          <div class="panel">
+            <div id="cam-intro" class="intro">
+              <h1>Hadapkan wajah ke kamera, hasilnya langsung muncul</h1>
+              <p>Usia, gender, dan ekspresi dibaca beberapa kali per detik. Orang yang sudah Anda simpan akan dipanggil dengan namanya.</p>
+              <div class="row">
+                <button class="btn btn-main btn-big" id="cam-start" type="button">Nyalakan kamera</button>
+                <a class="btn btn-big" href="#foto">Pakai foto</a>
+              </div>
+              <p class="problem" id="cam-problem" role="alert" hidden></p>
+              <p class="hint">Gambar dikirim untuk dibaca, lalu langsung dibuang. Tidak ada yang disimpan di server.</p>
+            </div>
+            <div id="cam-live" hidden>
+              <h1 class="panel-title" id="cam-count">Mencari wajah</h1>
+              <ul class="faces" id="cam-faces"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-foto" hidden>
+        <div id="photo-empty" class="drop-hero">
+          <h1>Baca wajah dari foto</h1>
+          <button class="drop" id="photo-pick" type="button">
+            <strong>Pilih foto</strong>
+            <span>atau seret ke halaman ini, atau tempel dengan Ctrl + V. Bisa beberapa foto sekaligus.</span>
+          </button>
+          <div class="sample-row">
+            <button class="sample" id="photo-sample" type="button">
+              <img src="/img/contoh-kelompok.jpg" width="1600" height="1203" alt="" loading="lazy" />
+              <span>Coba dengan foto contoh</span>
+            </button>
+            <p class="hint">Awak Ekspedisi 73. Foto: NASA.</p>
+          </div>
+        </div>
+        <div id="photo-work" hidden>
+          <h1 class="sr">Hasil foto</h1>
+          <div class="workbench">
+            <div class="stage-wrap">
+              <button class="stage stage-photo" id="photo-stage" type="button" aria-label="Perbesar foto">
+                <img id="photo-image" alt="" />
+                <canvas id="photo-overlay" aria-hidden="true"></canvas>
+                <span class="stage-status" id="photo-status" hidden></span>
+              </button>
+              <div class="stage-bar">
+                <button class="btn" id="photo-replace" type="button">Ganti</button>
+                <button class="btn" id="photo-remove" type="button">Hapus</button>
+                <button class="btn" id="photo-save" type="button">Unduh gambar</button>
+                <button class="btn" id="photo-csv" type="button">Unduh CSV</button>
+              </div>
+              <ul class="strip" id="photo-strip"></ul>
+            </div>
+            <div class="panel">
+              <h2 class="panel-title" id="photo-count" aria-live="polite"></h2>
+              <p class="problem" id="photo-problem" role="alert" hidden></p>
+              <ul class="faces" id="photo-faces"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-bandingkan" hidden>
+        <div class="view-head">
+          <h1>Apakah ini orang yang sama?</h1>
+          <p>Masukkan dua foto. Kalau ada beberapa wajah, yang dibandingkan adalah wajah terbesar.</p>
+        </div>
+        <div class="versus">
+          <div class="slot" id="slot-0"></div>
+          <div class="slot" id="slot-1"></div>
+        </div>
+        <div id="cmp-result" aria-live="polite"></div>
+        <p class="problem" id="cmp-problem" role="alert" hidden></p>
+        <div class="row" id="cmp-samples">
+          <button class="btn" type="button" data-pair="contoh-a,contoh-b">Contoh: orang yang sama, beda 19 tahun</button>
+          <button class="btn" type="button" data-pair="contoh-a,contoh-c">Contoh: dua orang berbeda</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-tersimpan" hidden>
+        <div class="view-head">
+          <h1>Wajah tersimpan</h1>
+          <p>Orang di daftar ini dikenali di Kamera dan Foto. Datanya hanya ada di browser ini. Simpan wajah seseorang hanya kalau ia setuju.</p>
+          <div class="row">
+            <button class="btn btn-main" id="people-add" type="button">Tambah dari foto</button>
+            <button class="btn btn-quiet" id="people-clear" type="button" hidden>Hapus semua</button>
+          </div>
+        </div>
+        <ul class="people" id="people-list"></ul>
+        <p class="empty" id="people-empty">Belum ada wajah tersimpan. Tambahkan dari foto yang wajahnya terlihat jelas, atau tekan <strong>Simpan nama</strong> saat kamera menyala.</p>
+      </section>
+
+      <section class="view prose" id="view-tentang" hidden>
+        <h1>Cara kerjanya, dan sejauh mana bisa dipercaya</h1>
+        <p>Setiap gambar melewati tiga langkah. Semuanya selesai dalam satu permintaan, lalu gambarnya dibuang.</p>
+        <ol class="steps">
+          <li><h2>Mencari wajah</h2><p>YuNet menandai letak wajah beserta mata, hidung, dan sudut mulut. Wajah lalu diluruskan supaya kepala miring tetap terbaca.</p></li>
+          <li><h2>Membaca ciri</h2><p>FairFace memperkirakan rentang usia dan gender. FER+ membaca delapan ekspresi.</p></li>
+          <li><h2>Mencocokkan nama</h2><p>SFace mengubah wajah menjadi 128 angka. Angka itu dibandingkan dengan daftar tersimpan di browser Anda, bukan di server.</p></li>
+        </ol>
+
+        <h2>Yang perlu diingat</h2>
+        <ul>
+          <li><strong>Usia dan gender hanya perkiraan dari penampilan.</strong> Usia bisa meleset satu sampai dua rentang, dan gender yang terbaca belum tentu sama dengan identitas orangnya.</li>
+          <li><strong>Ekspresi bukan perasaan.</strong> Orang bisa tersenyum saat gugup.</li>
+          <li><strong>Pencocokan bisa salah.</strong> Jangan dipakai untuk membuka kunci, absensi, atau membuktikan identitas. Aplikasi ini juga tidak bisa membedakan orang asli dari fotonya.</li>
+          <li><strong>Hasil terbaik</strong> didapat dari wajah yang menghadap depan, cukup terang, dan tidak tertutup.</li>
+        </ul>
+
+        <h2>Privasi</h2>
+        <p>Foto dan gambar kamera dikirim ke server untuk dibaca, disimpan di memori selama proses, lalu dibuang. Lokasi yang menempel di foto dihapus di browser sebelum dikirim. Nama dan data wajah tersimpan hanya ada di browser ini dan bisa dihapus kapan saja di halaman <a href="#tersimpan">Tersimpan</a>.</p>
+
+        <h2>Untuk pengembang</h2>
+        <p>Semua fitur tersedia lewat API. <a href="/api/docs">Buka dokumentasi API</a> atau lihat <a href="https://github.com/ketsar28/real-time-facial-recognition-app">kode sumbernya di GitHub</a>.</p>
+        <pre><code id="contoh-api"></code></pre>
+        <p class="hint">Foto contoh berasal dari NASA dan dipakai sebagai ilustrasi. NASA tidak terkait dengan aplikasi ini.</p>
+      </section>
+    </main>
+
+    <input id="pemilih" type="file" accept="image/*" hidden />
+    <div id="lepas" class="veil" hidden><p>Lepaskan foto di sini</p></div>
+    <p id="toast" class="toast" role="status" hidden></p>
+  </body>
+</html>
