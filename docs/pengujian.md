@@ -28,6 +28,7 @@ Test memakai model sungguhan, bukan tiruan, jadi `python -m app.models` harus su
 - Dengan pengaturan "kurangi gerakan", tidak ada animasi dan semua isi langsung terbaca
 - Foto dipilih, diseret, dan ditempel, lalu diperbesar, diganti, dihapus, dan diunduh
 - Berkas rusak dan foto tanpa wajah
+- Nama pemilik dan tahun berjalan tampil di kaki setiap halaman
 - Dua foto dibandingkan, dengan garis penghubung yang muncul lalu hilang saat fotonya dihapus
 - Wajah tersimpan tetap ada setelah halaman dimuat ulang, diganti namanya, dikenali di foto lain, dan dihapus
 - Semua halaman muat di enam ukuran layar, termasuk HP yang dimiringkan: tidak melebar ke samping, tombol cukup besar, dan tombol kamera terlihat tanpa menggulir

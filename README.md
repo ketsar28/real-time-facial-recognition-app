@@ -115,3 +115,7 @@ docs/           dokumentasi
 | [Konteks proyek](docs/konteks/README.md) | Aturan, pengetahuan dasar, resep kerja, dan rencana fitur untuk yang melanjutkan proyek ini |
 
 Foto contoh berasal dari NASA dan hanya dipakai sebagai ilustrasi. NASA tidak terkait dengan proyek ini. Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) memakai lisensi OFL.
+
+## Hak cipta
+
+© 2026 Muhammad Ketsar Ali. Hak cipta dilindungi.

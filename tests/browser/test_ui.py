@@ -265,6 +265,14 @@ def test_wajah_tersimpan_bertahan_diganti_nama_dan_dihapus(page):
     expect(page.locator("#people-empty")).to_be_visible()
 
 
+def test_nama_pemilik_ada_di_kaki_semua_halaman(page):
+    for view in ("kamera", "foto", "bandingkan", "tersimpan", "tentang"):
+        page.evaluate("v => (location.hash = v)", view)
+        owner = page.locator(".foot-owner")
+        expect(owner).to_be_visible()
+        expect(owner).to_have_text(f"© {time.localtime().tm_year} Ketsar Ali. Hak cipta dilindungi.")
+
+
 def test_tema_diingat(page):
     before = page.evaluate("document.documentElement.dataset.theme")
     page.click("#tema")

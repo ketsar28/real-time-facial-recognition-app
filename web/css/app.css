@@ -205,6 +205,8 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; max-width: 1360px; margin: 0 auto; padding: 26px var(--gap); color: var(--muted); font-size: 0.93rem; }
 .foot strong { color: var(--ink); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.foot-owner { flex-basis: 100%; padding-top: 14px; border-top: 1px solid var(--line); }
+.foot-owner a { color: var(--ink); font-weight: 600; }
 .live .foot { display: none; }
 
 /* Riwayat ekspresi */

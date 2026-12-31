@@ -111,4 +111,5 @@ if (!calm() && matchMedia("(hover: hover)").matches)
     drop.style.setProperty("--px", `${((e.clientX - area.left) / area.width) * 100}%`);
     drop.style.setProperty("--py", `${((e.clientY - area.top) / area.height) * 100}%`);
   }, { passive: true });
+$("#tahun").textContent = new Date().getFullYear();
 loadPeople().catch((e) => toast(e.message));
