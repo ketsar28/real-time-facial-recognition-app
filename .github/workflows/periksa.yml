@@ -80,7 +80,7 @@ jobs:
             docker stats --no-stream --format "{{.MemUsage}}" "$ID"
           done
           cat kode.txt
-          ! grep -vE "^(200|503)$" kode.txt
+          if grep -vE "^(200|503)$" kode.txt; then echo "::error::Ada kiriman yang gagal"; exit 1; fi
           grep -q 200 kode.txt
           curl -fsS http://localhost:8000/api/health
           test "$(docker inspect -f '{{.RestartCount}} {{.State.OOMKilled}}' "$ID")" = "0 false"
