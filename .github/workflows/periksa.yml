@@ -38,7 +38,12 @@ jobs:
       - name: Unit test dan test API
         run: python -m pytest -m "not browser" --cov=app
       - name: Test antarmuka di Chrome
-        run: python -m pytest -m browser
+        run: |
+          python -m pytest -m browser --tb=short 2>&1 | tee hasil.log
+          kode="${PIPESTATUS[0]}"
+          # Tampilkan penyebabnya di halaman ringkasan, tanpa perlu membuka catatan lengkap
+          grep -E "^(FAILED|ERROR|E  )" hasil.log | head -8 | sed 's/^/::error::/'
+          exit "$kode"
 
   docker:
     runs-on: ubuntu-latest
