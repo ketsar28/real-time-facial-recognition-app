@@ -39,10 +39,12 @@ export function loadImage(url) {
   });
 }
 
-export async function fetchSample(name) {
-  const response = await fetch(`/img/${name}.jpg`);
+/** Foto contoh dari web/img, misalnya "contoh/jessica-meir.webp". */
+export async function fetchSample(path) {
+  const response = await fetch(`/img/${path}`);
   if (!response.ok) throw new Error("Foto contoh gagal dibuka.");
-  return new File([await response.blob()], `${name}.jpg`, { type: "image/jpeg" });
+  const blob = await response.blob();
+  return new File([blob], path.split("/").pop(), { type: blob.type });
 }
 
 export function pickFiles(multiple, onfiles, accept = "image/*") {

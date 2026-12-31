@@ -3,8 +3,9 @@ import { openBlur } from "./blur.js";
 import { faceCard } from "./cards.js";
 import { $, askName, h, openDialog, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
-import { download, fetchSample, loadImage, pickFiles, preparePhoto } from "./files.js";
+import { download, loadImage, pickFiles, preparePhoto } from "./files.js";
 import { ageShort, identity, recognize, saveHint, toCsv } from "./format.js";
+import { GROUPS, PORTRAITS, chooseSample, openSamples, shuffled, tiles } from "./gallery.js";
 import { calm, ease, loop } from "./motion.js";
 import { addSample, onPeople, people } from "./people.js";
 
@@ -136,8 +137,11 @@ function renderStrip(shown) {
       h("img", { src: photo.url, alt: "" }),
     )),
   );
-  if (photos.length < MAX_PHOTOS)
-    strip.push(h("li", {}, h("button", { type: "button", class: "add", onclick: () => pickFiles(true, addPhotos) }, "Tambah foto")));
+  const add = (label, onclick) => strip.push(h("li", {}, h("button", { type: "button", class: "add", onclick }, label)));
+  if (photos.length < MAX_PHOTOS) {
+    add("Tambah foto", () => pickFiles(true, addPhotos));
+    add("Foto contoh", () => chooseSample(addPhotos));
+  }
   $("#photo-strip").replaceChildren(...strip);
 }
 
@@ -252,13 +256,13 @@ function replaceCurrent() {
 
 export function setup() {
   $("#photo-pick").addEventListener("click", () => pickFiles(true, addPhotos));
-  $("#photo-sample").addEventListener("click", async () => {
-    try {
-      await addPhotos([await fetchSample("contoh-kelompok")]);
-    } catch (e) {
-      toast(e.message);
-    }
+  const start = (samples) => openSamples(samples, (files) => {
+    scrollTo(0, 0); // galerinya di bawah, sedangkan hasilnya muncul di atas
+    return addPhotos(files);
   });
+  $("#photo-sample").addEventListener("click", () => start([{ file: "contoh-kelompok.jpg" }]));
+  $("#photo-random").addEventListener("click", () => start(shuffled(PORTRAITS, 4)));
+  $("#photo-gallery").replaceChildren(...tiles([...GROUPS, ...PORTRAITS], (sample) => start([sample])));
   $("#photo-stage").addEventListener("click", enlarge);
   $("#photo-replace").addEventListener("click", replaceCurrent);
   $("#photo-remove").addEventListener("click", () => remove(current));

@@ -14,6 +14,7 @@ const SHELL = [
     "draw.js",
     "files.js",
     "format.js",
+    "gallery.js",
     "hero.js",
     "main.js",
     "motion.js",

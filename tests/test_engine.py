@@ -4,6 +4,7 @@ import pytest
 from app import engine as eng
 from app.config import Settings
 from app.imageio import load_bgr
+from tests.conftest import IMG
 
 FRONTAL = [(30.0, 40.0), (70.0, 40.0), (50.0, 60.0), (35.0, 80.0), (65.0, 80.0)]
 
@@ -111,6 +112,29 @@ def test_orang_yang_sama_dikenali_dan_orang_lain_tidak(engine, photo):
     assert eng.verdict(eng.similarity(a, b)) == "sama"
     assert eng.verdict(eng.similarity(a, c)) != "sama"
     assert eng.verdict(eng.similarity(b, c)) != "sama"
+
+
+def test_galeri_contoh_terbaca_semua(engine):
+    crowds = {"swafoto-sepuluh": 10, "awak-stasiun": 7, "empat-astronaut": 4, "swafoto-berdua": 2}
+    files = [f for f in (IMG / "contoh").glob("*.webp") if not f.stem.endswith("-kecil")]
+    found = {f.stem: len(engine.detect(load_bgr(f.read_bytes()))) for f in files}
+    assert found == {name: crowds.get(name, 1) for name in found}
+    assert crowds.keys() <= found.keys()
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("charles-bolden-1986", "charles-bolden"),
+        ("koichi-wakata-1992", "koichi-wakata"),
+        ("scott-kelly", "scott-kelly-2019"),
+        ("stephanie-wilson", "stephanie-wilson-2020"),
+    ],
+)
+def test_contoh_orang_yang_sama_tetap_dikenali_setelah_belasan_tahun(engine, first, second):
+    images = [load_bgr((IMG / "contoh" / f"{name}.webp").read_bytes()) for name in (first, second)]
+    a, b = (engine.analyze(image, False, True)[0].embedding for image in images)
+    assert eng.verdict(eng.similarity(a, b)) == "sama"
 
 
 def test_kepala_miring_tetap_terbaca(engine, photo):

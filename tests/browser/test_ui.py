@@ -222,7 +222,7 @@ def test_berkas_rusak_dan_foto_tanpa_wajah(page):
 
 def test_bandingkan_dua_foto(page):
     page.goto("/#bandingkan")
-    page.click('[data-pair="contoh-a,contoh-b"]')
+    page.locator("#cmp-samples .pair").first.click()
     expect(page.locator("#cmp-result h2")).to_have_text("Kemungkinan besar orang yang sama", timeout=15_000)
     wait_painted(page, "#cmp-links")
     expect(page.locator(".scale b")).to_have_text("0,71")
@@ -233,6 +233,38 @@ def test_bandingkan_dua_foto(page):
     expect(page.locator("#cmp-result h2")).not_to_have_text(
         "Kemungkinan besar orang yang sama", timeout=15_000
     )
+
+
+def test_galeri_contoh_di_halaman_foto(page):
+    page.goto("/foto")
+    gallery = page.locator("#photo-gallery button")
+    expect(gallery).to_have_count(20)
+    gallery.filter(has_text="Jessica Meir").click()
+    expect(page.locator("#photo-faces .face")).to_have_count(1, timeout=15_000)
+    assert page.evaluate("scrollY") == 0
+
+    page.locator("#photo-strip").get_by_role("button", name="Foto contoh").click()
+    page.locator("dialog").get_by_role("button", name="Empat astronaut").click()
+    expect(page.locator("dialog[open]")).to_have_count(0)
+    expect(page.locator("#photo-faces .face")).to_have_count(4, timeout=15_000)
+
+    page.goto("/foto")
+    page.click("#photo-random")
+    expect(page.locator("#photo-strip img")).to_have_count(4, timeout=15_000)
+    expect(page.locator("#photo-count")).to_have_text("1 wajah ditemukan", timeout=15_000)
+
+
+def test_bandingkan_dengan_wajah_contoh_pilihan_dan_acak(page):
+    page.goto("/bandingkan")
+    for slot, name in enumerate(("Mae Jemison", "Frank Rubio")):
+        page.locator(f"#slot-{slot}").get_by_role("button", name="Pakai contoh").click()
+        page.locator("dialog").get_by_role("button", name=name).click()
+    result = page.locator("#cmp-result h2")
+    expect(result).to_have_text("Kemungkinan besar orang yang berbeda", timeout=15_000)
+
+    page.click("#cmp-random")
+    expect(result).to_have_count(0)
+    expect(result).to_be_visible(timeout=15_000)
 
 
 def test_wajah_tersimpan_bertahan_diganti_nama_dan_dihapus(page):

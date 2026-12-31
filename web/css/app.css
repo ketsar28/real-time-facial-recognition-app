@@ -257,6 +257,18 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 
 .strip img { width: 84px; height: 62px; object-fit: cover; }
 .strip .add { width: 84px; height: 62px; background: var(--panel); border: 1px dashed var(--muted); color: var(--ink); font-family: inherit; font-size: 0.85rem; font-weight: 600; line-height: 1.2; opacity: 1; }
 
+/* Foto contoh */
+.samples-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 16px; }
+.samples-head h2 { font-size: 1.35rem; }
+.versus ~ .samples-head { margin: 32px 0 14px; }
+.gallery { display: grid; grid-auto-flow: dense; grid-template-columns: repeat(auto-fill, minmax(clamp(88px, 11vw, 138px), 1fr)); gap: clamp(8px, 1.2vw, 14px); }
+.gallery .wide { grid-column: span 2; }
+.gallery button { position: relative; display: block; width: 100%; height: clamp(124px, 14vw, 172px); padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--stage); color: #fff; font-family: inherit; cursor: pointer; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.gallery span { position: absolute; inset: auto 0 0; padding: 26px 8px 8px; background: linear-gradient(transparent, rgb(16 18 19 / 88%)); font-size: 0.82rem; font-weight: 600; line-height: 1.2; text-align: left; }
+.gallery button:hover, .gallery button:focus-visible { outline: 3px solid var(--accent); }
+.gallery button:hover img { transform: scale(1.06); }
+
 /* Bandingkan */
 .view-head { display: grid; gap: 12px; margin: clamp(8px, 2vw, 24px) 0 24px; max-width: 68ch; }
 .view-head > p { color: var(--muted); }
@@ -277,7 +289,7 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 
 .scale b::after { content: ""; position: absolute; left: 50%; top: 24px; width: 4px; height: 22px; margin-left: -2px; background: var(--ink); box-shadow: 0 0 0 2px var(--panel); }
 .scale-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }
 
-#cmp-samples, #cmp-problem { margin-top: 24px; }
+#cmp-problem { margin-top: 24px; }
 .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; }
 .pair { display: flex; align-items: center; padding: 10px 18px 10px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: border-color 0.2s; }
 .pair:hover { border-color: var(--muted); }

@@ -1,7 +1,8 @@
 import { analyze } from "./api.js";
 import { $, h, openDialog, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
-import { fetchSample, loadImage, pickFiles, preparePhoto } from "./files.js";
+import { loadImage, pickFiles, preparePhoto } from "./files.js";
+import { PAIRS, PORTRAITS, chooseSample, openSamples, shuffled, thumb } from "./gallery.js";
 import { decimal, noteText, similarity, verdictOf } from "./format.js";
 import { calm, clamp, countUp, ease, loop } from "./motion.js";
 
@@ -155,7 +156,11 @@ function render() {
               h("button", { class: "btn", type: "button", onclick: () => pick(i) }, "Ganti"),
               h("button", { class: "btn", type: "button", onclick: () => clear(i) }, "Hapus")),
           ]
-        : [h("button", { class: "drop", type: "button", onclick: () => pick(i) }, h("strong", {}, `Foto ${names[i]}`), h("span", {}, "Pilih, seret, atau tempel"))]),
+        : [
+            h("button", { class: "drop", type: "button", onclick: () => pick(i) }, h("strong", {}, `Foto ${names[i]}`), h("span", {}, "Pilih, seret, atau tempel")),
+            h("div", { class: "stage-bar" },
+              h("button", { class: "btn", type: "button", onclick: () => chooseSample(async ([file]) => (await put(i, file), run()), PORTRAITS) }, "Pakai contoh")),
+          ]),
     );
   });
 }
@@ -214,17 +219,15 @@ async function run() {
 
 export function setup() {
   render();
-  $("#cmp-samples").addEventListener("click", async (e) => {
-    const pair = e.target.closest("[data-pair]")?.dataset.pair.split(",");
-    if (!pair) return;
-    try {
-      const files = await Promise.all(pair.map(fetchSample));
-      await put(0, files[0]);
-      await put(1, files[1]);
-      run();
-    } catch (error) {
-      toast(error.message);
-    }
+  const start = (samples) => openSamples(samples, async (files) => {
+    scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+    await put(0, files[0]);
+    await put(1, files[1]);
+    run();
   });
+  $("#cmp-random").addEventListener("click", () => start(shuffled(PORTRAITS, 2)));
+  $("#cmp-samples").replaceChildren(...PAIRS.map((pair) =>
+    h("button", { class: "pair", type: "button", onclick: () => start(pair.photos) },
+      pair.photos.map((photo) => thumb(photo, 72, 72)), h("span", {}, pair.label))));
   new ResizeObserver(animate).observe($(".versus"));
 }
