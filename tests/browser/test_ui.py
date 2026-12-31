@@ -95,6 +95,49 @@ def test_kamera_melacak_dan_mengenali_orang(page):
     assert page.evaluate("document.querySelector('#cam-video').srcObject") is None
 
 
+PAINTED = """(selector) => {
+  const canvas = document.querySelector(selector);
+  const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+  return data.some((value, i) => i % 4 === 3 && value > 0);
+}"""
+
+
+def test_beranda_bergerak_dari_wajah_ke_wajah(page):
+    page.wait_for_function(f"({PAINTED})('#hero-overlay')")
+    first = page.evaluate("document.querySelector('#cam-idle').style.transform")
+    page.mouse.move(1150, 260)
+    page.wait_for_timeout(900)
+    assert page.evaluate("document.querySelector('#cam-idle').style.transform") != first
+
+
+def test_adegan_gulir_menjelaskan_langkah_satu_per_satu(page):
+    shown = page.locator(".story-step.on h3")
+    go = """(part) => {
+        const story = document.querySelector("#cam-story");
+        scrollTo(0, story.offsetTop + (story.offsetHeight - innerHeight) * part);
+    }"""
+    for part, title in ((0.1, "dicari"), (0.5, "Usia"), (0.95, "Dikenali"), (0.3, "diluruskan")):
+        page.evaluate(go, part)
+        expect(shown).to_have_count(1)
+        expect(shown).to_contain_text(title)
+    page.wait_for_function(f"({PAINTED})('#story-canvas')")
+    page.locator("#cam-start-end").click()
+    expect(page.locator("#cam-stage")).to_be_visible()
+    expect(page.locator("#cam-story")).to_be_hidden()
+    page.click("#cam-stop")
+    expect(page.locator("#cam-start")).to_be_visible()
+
+
+def test_tanpa_gerakan_semua_isi_langsung_terbaca(page):
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    for step in page.locator(".story-step").all():
+        expect(step).to_have_css("opacity", "1")
+    page.evaluate("location.hash = 'tentang'")
+    expect(page.locator("#view-tentang")).to_be_visible()
+    assert page.evaluate("document.getAnimations().length") == 0
+
+
 def test_izin_kamera_ditolak_dijelaskan(page):
     page.evaluate(
         """() => {
@@ -172,8 +215,11 @@ def test_bandingkan_dua_foto(page):
     page.goto("/#bandingkan")
     page.click('[data-pair="contoh-a,contoh-b"]')
     expect(page.locator("#cmp-result h2")).to_have_text("Kemungkinan besar orang yang sama", timeout=15_000)
+    page.wait_for_function(f"({PAINTED})('#cmp-links')")
+    expect(page.locator(".scale b")).to_have_text("0,71")
     page.locator("#slot-1").get_by_role("button", name="Hapus").click()
     expect(page.locator("#cmp-result h2")).to_have_count(0)
+    page.wait_for_function(f"!({PAINTED})('#cmp-links')")
     page.evaluate(SEND, ["paste", "contoh-c"])
     expect(page.locator("#cmp-result h2")).not_to_have_text(
         "Kemungkinan besar orang yang sama", timeout=15_000
