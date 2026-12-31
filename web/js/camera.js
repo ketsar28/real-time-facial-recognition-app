@@ -107,7 +107,7 @@ async function flip() {
   start();
 }
 
-export function stop() {
+function stop() {
   session++;
   if (stream) recap = log.report() ?? recap;
   $("#cam-recap").hidden = !recap;

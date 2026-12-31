@@ -7,7 +7,7 @@ const CELLS = 6;
 const MARGIN = 0.22;
 
 /** Ganti isi satu kotak wajah dengan beberapa kotak warna rata-rata. */
-export function cover(ctx, box) {
+function cover(ctx, box) {
   const { width: W, height: H } = ctx.canvas;
   const left = Math.max(0, Math.floor(box.x - box.width * MARGIN));
   const top = Math.max(0, Math.floor(box.y - box.height * MARGIN));
