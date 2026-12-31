@@ -29,9 +29,11 @@ IndexedDB `kenali-wajah` versi 1, dengan satu penyimpanan bernama `orang`:
 {
   id: "uuid",
   name: "Nama",
-  samples: [{ embedding: [/* 128 angka */], thumb: "data:image/jpeg;base64,..." }], // paling banyak 5
+  samples: [{ embedding: [/* 128 angka */], thumb: "data:image/jpeg;base64,...", model: "sface-2021dec" }], // paling banyak 5
 }
 ```
+
+Contoh tanpa `model` berasal dari versi 2.0 dan dianggap dari SFace yang sama. Contoh dari model lain dilewati saat mencocokkan. Berkas cadangan memakai bentuk yang sama, dibungkus `{ aplikasi, format, dibuat, orang }`, dan diperiksa seluruhnya di `backup.js` sebelum ada yang disimpan.
 
 Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama di `onupgradeneeded`. Jangan menghapus data pengguna. Pilihan tema disimpan di `localStorage` dengan kunci `tema`.
 
@@ -44,7 +46,11 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | `VERSION` di `app/main.py` | Tanda git `vX.Y.Z` saat merilis |
 | Alamat API baru yang menerima lebih dari satu foto | Batas ukuran di kelas `BodyLimit` dan `client_max_body_size` di nginx |
 | Foto contoh `a` atau `b`, atau model pencocokan | Angka di `web/js/sample.js` dan tulisan 0,71 di beranda |
-| Halaman baru | `TITLES` di `main.js`, menu di `index.html`, dan test lebar halaman |
+| Halaman baru | `PAGES` di `app/pages.py`, `TITLES` di `main.js`, menu di `index.html`, daftar di `sw.js`, dan test lebar halaman |
+| Berkas JavaScript baru | `modulepreload` di `index.html` dan daftar di `sw.js`. Test akan gagal kalau terlewat |
+| Isi gambar di `web/img/` | Nama berkasnya, karena browser menyimpannya 30 hari |
+| Model pencocokan | `MODEL` di `format.js` |
+| Domain | `SITE_URL`, lihat [PANDUAN bagian 4](../PANDUAN.md#4-pengaturan) |
 | `infra/compose.yaml` | Salin ke server, karena rilis tidak mengirimnya otomatis |
 
 ## Jebakan yang pernah terjadi
@@ -59,4 +65,7 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | Kamera tidak menyala di HP lewat alamat IP | Browser hanya mengizinkan `https` dan `localhost` | Dicoba di versi yang sudah dideploy |
 | Teks tombol mengecil | Penulisan singkat `font` di CSS tidak sah | `font-family`, `font-size`, dan lainnya ditulis terpisah |
 | Tes atau `localhost` membuka aplikasi lain | Port yang sama dipakai program lain di IPv6 | Buka lewat `127.0.0.1` |
+| Tombol terbaca 39,99994 piksel di test | Kartunya sedang bergerak | Ukuran diambil dari `offsetHeight` |
+| Saringan orang tidak muncul | Foto selesai dibaca di latar belakang tanpa memperbarui daftar | Daftar foto diperbarui setiap satu foto selesai |
+| Skor kecepatan 56 | Beranda digambar terus walau diam, dan fotonya menunggu JavaScript | Lihat [Kecepatan](../arsitektur.md#kecepatan) |
 | Pesan `setPreferableTarget` di terminal | Bawaan OpenCV 5 | Diabaikan |

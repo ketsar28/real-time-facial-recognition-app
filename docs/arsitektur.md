@@ -45,6 +45,7 @@ Masing-masing hanya punya satu permintaan pada satu waktu, jadi kecepatannya men
 | Berkas | Tugas |
 | --- | --- |
 | `app/main.py` | Alamat API, header keamanan, batas ukuran, dan pesan galat |
+| `app/pages.py` | Judul, keterangan, dan alamat tiap halaman, peta situs, dan `robots.txt` |
 | `app/engine.py` | Mesin analisis dan batas pencocokan |
 | `app/models.py` | Daftar model, pengunduh, dan pemeriksaan checksum |
 | `app/imageio.py` | Membaca foto dengan aman |
@@ -57,7 +58,9 @@ Masing-masing hanya punya satu permintaan pada satu waktu, jadi kecepatannya men
 | `web/js/hero.js`, `story.js` | Pembuka beranda dan adegan gulir perjalanan satu wajah |
 | `web/js/sample.js` | Hasil analisis foto contoh untuk beranda, supaya server tidak dipanggil |
 | `web/js/tracker.js` | Pelacakan wajah dan riwayat ekspresi |
-| `web/js/people.js` | Penyimpanan wajah di IndexedDB |
+| `web/js/people.js`, `backup.js` | Penyimpanan wajah di IndexedDB, serta cadangan dan pemulihannya |
+| `web/js/blur.js` | Menyamarkan wajah sebelum foto dibagikan |
+| `web/sw.js`, `manifest.json` | Pemasangan di layar utama dan tampilan tanpa internet |
 | `web/js/draw.js`, `cards.js` | Bingkai di atas gambar, dan kartu hasil |
 | `web/js/files.js` | Memilih, menyeret, menempel, dan mengunduh berkas |
 | `web/js/format.js` | Label, pencocokan nama, dan CSV |
@@ -79,6 +82,17 @@ Kalau menambah ekspresi atau mengubah batas pencocokan, ubah `app/engine.py` dan
 **Animasi tanpa library.** Adegan beranda digambar di kanvas, dan peralihan halaman memakai kemampuan bawaan browser. Browser yang belum mendukungnya tetap berpindah halaman seperti biasa. Adegan berhenti begitu kamera menyala atau berandanya tidak terlihat, jadi tidak berebut tenaga dengan pembacaan wajah.
 
 **Tanpa framework antarmuka.** Halamannya sedikit dan logikanya berpusat pada kamera dan kanvas. Tanpa proses build, proyek ini cukup dijalankan dengan Python.
+
+**Setiap halaman punya alamat sendiri.** Dulu semuanya di `/#foto` dan sejenisnya, yang dianggap mesin pencari sebagai satu halaman. Sekarang server mengirim `web/index.html` yang sama dengan judul, keterangan, dan bagian tampil yang berbeda untuk tiap alamat. Isinya terlihat tanpa menunggu JavaScript, dan perpindahan halaman tetap tanpa muat ulang. Tautan lama tetap berfungsi.
+
+**Perbandingan dihitung di browser.** Halaman Bandingkan meminta 128 angka tiap wajah sekali saja, sehingga mengganti pilihan wajah tidak perlu bertanya ke server lagi. `/api/compare` tetap tersedia untuk pemakai API.
+
+## Kecepatan
+
+- Foto pembuka langsung ada di HTML dan memakai WebP. Foto adegan gulir baru dimuat saat pengunjung mulai menggulir.
+- Penggambaran beranda berhenti saat bingkainya diam, dan berhenti sepenuhnya bila tidak terlihat atau kamera menyala.
+- Berkas JavaScript dimuat bersamaan lewat `modulepreload`, tidak menunggu satu sama lain.
+- Teks dikompresi. Font disimpan browser selama setahun dan gambar selama 30 hari. Kalau isi gambar diganti, ganti juga nama berkasnya.
 
 ## Keamanan
 

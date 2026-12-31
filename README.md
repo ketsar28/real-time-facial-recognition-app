@@ -4,6 +4,8 @@ Aplikasi web yang membaca wajah langsung dari kamera atau foto: letak wajah, per
 
 ![Beranda: foto layar penuh dengan bingkai yang berpindah antar wajah](docs/gambar/beranda.webp)
 
+**Coba langsung:** <https://visage.ketsarali.my.id>
+
 **Pertama kali menjalankan proyek ini?** Ikuti [panduan lengkap](docs/PANDUAN.md): pasang alat, jalankan, Docker, deploy, sampai mengatasi masalah.
 
 ## Menjalankan di komputer
@@ -28,11 +30,13 @@ Lebih suka Docker? Cukup `docker compose up --build`.
 
 | Halaman | Isi |
 | --- | --- |
-| **Kamera** | Pelacakan banyak wajah sekaligus, usia, gender, ekspresi, dan nama. Ada grafik ekspresi 60 detik terakhir, ambil foto, ganti kamera, dan layar penuh |
-| **Foto** | Sampai 20 foto sekaligus. Pilih, seret ke mana saja, atau tempel dengan Ctrl + V. Foto bisa diperbesar, diganti, dan dihapus. Hasilnya bisa diunduh sebagai gambar atau CSV |
-| **Bandingkan** | Memeriksa apakah dua foto menampilkan orang yang sama, lengkap dengan nilai kemiripannya |
-| **Tersimpan** | Daftar orang yang dikenali. Satu orang bisa punya sampai lima contoh wajah. Datanya hanya ada di browser |
-| **Tentang** | Cara kerja, batas akurasi, dan privasi |
+| **Kamera** | Pelacakan banyak wajah sekaligus, usia, gender, ekspresi, dan nama. Ada grafik ekspresi 60 detik terakhir, ambil foto, ganti kamera, dan layar penuh. Setelah kamera dimatikan, ringkasan sesinya bisa dilihat dan diunduh |
+| **Foto** | Sampai 20 foto sekaligus. Pilih, seret ke mana saja, atau tempel dengan Ctrl + V. Foto bisa diperbesar, diganti, dan dihapus. Hasilnya bisa diunduh sebagai gambar atau CSV. **Samarkan wajah** menutup wajah yang dipilih sebelum fotonya dibagikan, dan saringan menampilkan foto yang memuat satu orang saja |
+| **Bandingkan** | Memeriksa apakah dua foto menampilkan orang yang sama, lengkap dengan nilai kemiripannya. Untuk foto kelompok, wajahnya bisa dipilih |
+| **Tersimpan** | Daftar orang yang dikenali. Satu orang bisa punya sampai lima contoh wajah. Datanya hanya ada di browser, dan bisa dicadangkan lalu dipulihkan di perangkat lain |
+| **Tentang** | Cara kerja, batas akurasi, privasi, dan pertanyaan yang sering muncul |
+
+Nama yang belum pasti ditulis "Mungkin ..." beserta nilai kemiripannya. Aplikasi ini bisa dipasang di layar utama HP, dan tampilannya tetap terbuka tanpa internet.
 
 Beranda dibuka dengan foto layar penuh yang wajahnya bisa ditunjuk, lalu adegan gulir yang memperlihatkan bagaimana satu wajah dicari, diluruskan, dibaca, dan dikenali. Saat foto atau kamera dibaca, bingkainya mengunci ke wajah satu per satu. Semua gerakan mati bila pengguna memilih "kurangi gerakan" di perangkatnya.
 

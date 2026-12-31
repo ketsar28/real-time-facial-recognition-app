@@ -71,8 +71,13 @@ Berkas di `web/` langsung dibaca browser. Tidak ada React, Tailwind, npm, maupun
 | `IntersectionObserver`, `ResizeObserver` | Memulai gerakan saat terlihat dan menyesuaikan ukuran | `motion.js`, `hero.js`, `story.js` |
 | `<dialog>` | Jendela nama, konfirmasi, dan perbesar foto | `dom.js` |
 | Fullscreen | Kamera layar penuh | `camera.js` |
+| History | Alamat tiap halaman dan tombol kembali | `main.js` |
+| Service Worker, Web App Manifest | Dipasang di layar utama, dan terbuka tanpa internet | `sw.js`, `manifest.json` |
+| `navigator.storage.persist` | Meminta browser tidak menghapus wajah tersimpan | `people.js` |
 
-Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (lisensi OFL) disimpan di `web/fonts/`, berukuran 35 KB. Seluruh HTML, CSS, dan JavaScript berukuran sekitar 126 KB sebelum dikompresi.
+Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (lisensi OFL) disimpan di `web/fonts/`, berukuran 35 KB. Seluruh HTML, CSS, dan JavaScript berukuran sekitar 150 KB sebelum dikompresi. Gambar tampilan memakai WebP. Berkas JPG di `web/img/` hanya dipakai saat foto contoh dianalisis dan untuk pratinjau tautan.
+
+**Mesin pencari:** judul, keterangan, `canonical`, Open Graph, peta situs, dan data terstruktur [schema.org](https://schema.org/WebApplication). Semuanya diatur di `app/pages.py` dan `web/index.html`.
 
 **Browser:** dari kemampuan yang dipakai, perkiraan versi paling lama adalah Chrome 108, Safari 16, dan Firefox 112. Yang benar-benar diuji baru Chrome. Browser tanpa View Transitions tetap bisa dipakai, hanya peralihannya langsung.
 

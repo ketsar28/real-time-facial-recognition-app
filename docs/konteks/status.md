@@ -6,28 +6,34 @@ Diperbarui 31 Desember 2026.
 
 | Hal | Keadaan |
 | --- | --- |
-| Versi | 2.1.0 |
+| Versi | 2.2.0 |
 | Cabang | Hanya `main` |
 | Alamat | <https://visage.ketsarali.my.id>, berjalan di VPS |
-| Test | 96 test Python dan 18 test JavaScript, dijalankan GitHub setiap push |
+| Test | 116 test Python dan 30 test JavaScript, dijalankan GitHub setiap push |
 
 ## Yang sudah jadi
 
 - Kamera langsung dengan pelacakan banyak wajah, usia, gender, ekspresi, nama, dan grafik 60 detik.
 - Foto sampai 20 sekaligus, dengan unduhan gambar dan CSV.
-- Membandingkan dua foto.
-- Wajah tersimpan di browser, sampai lima contoh per orang.
+- Menyamarkan wajah sebelum foto dibagikan, dan menyaring foto menurut orang.
+- Membandingkan dua foto, dengan pilihan wajah untuk foto kelompok.
+- Nama yang belum pasti ditulis sebagai dugaan, beserta nilai kemiripannya.
+- Ringkasan sesi kamera dengan unduhan CSV.
+- Wajah tersimpan di browser, sampai lima contoh per orang, dengan cadangan dan pemulihan.
 - REST API dengan dokumentasi yang bisa dicoba.
 - Beranda layar penuh dengan adegan gulir, dan animasi di semua halaman.
 - Tema terang dan gelap. Semua halaman menyesuaikan layar dari 320 piksel sampai layar besar, termasuk HP yang dimiringkan.
 - Nama pemilik di kaki setiap halaman, dan pratinjau saat tautan dibagikan.
+- Alamat, judul, dan keterangan sendiri untuk tiap halaman, peta situs, dan data terstruktur.
+- Bisa dipasang di layar utama HP, dan tampilannya terbuka tanpa internet.
 - Pemeriksaan otomatis setiap push, dan pembuatan image setiap tanda versi.
 
 ## Menunggu pemilik
 
 1. Mencoba kamera dari HP sungguhan.
-2. Izin memulai tes performa.
-3. Pilihan lisensi repo.
+2. Mendaftarkan situs ke Google, lihat [PANDUAN bagian 7](../PANDUAN.md#mendaftarkan-ke-google).
+3. Izin memulai tes performa.
+4. Pilihan lisensi repo.
 
 ## Belum diuji
 
@@ -49,4 +55,4 @@ Penjelasan lengkapnya ada di [arsitektur.md](../arsitektur.md#keputusan-dan-alas
 
 ## Berikutnya
 
-Lihat [fitur-berikutnya.md](fitur-berikutnya.md). Yang paling dekat: A1 sampai A6.
+Lihat [fitur-berikutnya.md](fitur-berikutnya.md). Yang paling dekat: C3, menguji di Safari, Firefox, dan HP.

@@ -47,6 +47,7 @@ Semua gerakan bercerita tentang hal yang sama: wajah dicari, dikunci, lalu dibac
 | --- | --- | --- |
 | Sapuan cahaya | Gambar sedang dibaca | `drawSweep` di `draw.js` |
 | Bingkai mengunci | Wajah baru ditemukan | Nilai `lock` di `drawFaces` |
+| Kotak penyamar | Wajah ditutup sebelum dibagikan, tanpa gerakan | `cover` di `blur.js` |
 | Titik wajah | Wajah sedang diikuti | `drawPoints` di `draw.js` |
 | Kartu naik berurutan | Hasil baru datang | Pilihan `enter` di `faceCard` |
 | Angka berjalan | Nilai kemiripan | `countUp` di `motion.js` |
@@ -54,7 +55,7 @@ Semua gerakan bercerita tentang hal yang sama: wajah dicari, dikunci, lalu dibac
 | Peralihan halaman dan tema | Berpindah | `transition` di `motion.js` |
 
 - Pakai `transform`, `opacity`, `clip-path`, atau kanvas, tanpa library.
-- Putaran gambar memakai `loop` dan harus berhenti bila tidak terlihat. Adegan beranda berhenti saat kamera menyala.
+- Putaran gambar memakai `loop` dan harus berhenti bila tidak terlihat, atau bila tidak ada lagi yang berubah. Adegan beranda berhenti saat kamera menyala.
 - Tanyakan `calm()` sebelum menganimasikan dengan JavaScript. Bila benar, tampilkan langsung keadaan akhirnya.
 - Kartu kamera dibuat ulang beberapa kali per detik. Hanya kartu wajah baru yang boleh diberi `enter`, supaya tidak berkedip.
 
@@ -91,4 +92,4 @@ Semua gerakan bercerita tentang hal yang sama: wajah dicari, dikunci, lalu dibac
 - Pesan galat menyebut masalahnya, lalu langkah berikutnya. Contoh: "Wajahnya keluar dari kamera. Coba lagi."
 - Hasil ditulis sebagai kemungkinan: "Kemungkinan besar orang yang sama", bukan "Orang yang sama".
 - Angka desimal di layar memakai koma.
-- Istilah tetap: wajah tersimpan, contoh wajah, ekspresi, usia, gender. Hindari `embedding`, `deteksi`, dan `model` di luar halaman Tentang.
+- Istilah tetap: wajah tersimpan, contoh wajah, ekspresi, usia, gender. Hindari `embedding`, `deteksi`, dan `model` di luar halaman Tentang. Judul dan keterangan untuk mesin pencari boleh memakai "deteksi wajah", karena itu yang dicari orang.

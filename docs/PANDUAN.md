@@ -84,6 +84,7 @@ Semua pengaturan lewat environment variable dan semuanya opsional. Tidak ada kun
 | `PORT` | `8000` | Port server. Diisi otomatis oleh Railway |
 | `HOST` | `127.0.0.1` | Isi `0.0.0.0` supaya bisa dibuka dari perangkat lain. Di Docker sudah diatur |
 | `MODEL_DIR` | `models` | Folder model |
+| `SITE_URL` | `https://visage.ketsarali.my.id` | Alamat situs untuk peta situs dan pratinjau tautan. Ubah bila domainnya diganti |
 | `MAX_UPLOAD_MB` | `10` | Batas ukuran satu foto |
 | `MAX_FACES` | `30` | Batas wajah yang dibaca per foto, yang terbesar didahulukan |
 | `DETECT_SIDE` | `1024` | Sisi terpanjang gambar saat mencari wajah. Lebih besar berarti wajah kecil lebih mudah ditemukan, tetapi lebih lambat |
@@ -189,6 +190,17 @@ Bisa dipakai sebagai pilihan lain. Railway membaca `Dockerfile` secara otomatis.
 1. Buka `/api/health`, jawabannya harus `"status": "ok"`.
 2. Di halaman Foto, tekan **Coba dengan foto contoh**. Harus ditemukan tujuh wajah.
 3. Nyalakan kamera dari HP dan laptop.
+
+### Mendaftarkan ke Google
+
+Cukup sekali, oleh pemilik domain:
+
+1. Buka [Google Search Console](https://search.google.com/search-console) dan tambahkan `https://visage.ketsarali.my.id` dengan jenis **URL prefix**, atau `ketsarali.my.id` dengan jenis **Domain**.
+2. Ikuti cara verifikasinya. Untuk jenis Domain, tambahkan catatan `TXT` yang diberikan Google di pengaturan DNS.
+3. Di menu **Sitemaps**, kirim `sitemap.xml`.
+4. Di **URL Inspection**, masukkan alamat beranda lalu tekan **Request indexing**.
+
+Hasilnya biasanya baru terlihat setelah beberapa hari sampai beberapa minggu.
 
 ## 8. Membatalkan rilis
 

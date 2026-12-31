@@ -32,7 +32,7 @@ Perubahan di `web/` cukup dimuat ulang di browser. Perubahan kode Python perlu d
 2. Tambahkan judulnya ke `TITLES` di `web/js/main.js`.
 3. Buat `web/js/NAMA.js` dengan fungsi `setup()`, lalu panggil dari `main.js`.
 4. Kalau halamannya menerima foto, arahkan seretan dan tempelan di `receiveFiles`.
-5. Tambahkan halamannya ke `test_halaman_tidak_melebar_ke_samping`.
+5. Tambahkan halamannya ke `test_semua_halaman_muat_di_layar`.
 6. Periksa apakah menu masih muat di lebar 320 piksel.
 
 ## Menambah alamat API
