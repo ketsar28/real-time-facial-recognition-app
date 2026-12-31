@@ -265,8 +265,9 @@ def test_bandingkan_dengan_wajah_contoh_pilihan_dan_acak(page):
     result = page.locator("#cmp-result h2")
     expect(result).to_have_text("Kemungkinan besar orang yang berbeda", timeout=15_000)
 
+    before = page.locator("#slot-1 .stage img").get_attribute("src")
     page.click("#cmp-random")
-    expect(result).to_have_count(0)
+    expect(page.locator("#slot-1 .stage img")).not_to_have_attribute("src", before, timeout=15_000)
     expect(result).to_be_visible(timeout=15_000)
 
 
