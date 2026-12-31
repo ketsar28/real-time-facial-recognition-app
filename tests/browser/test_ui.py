@@ -466,7 +466,7 @@ def test_tampilan_tetap_terbuka_tanpa_internet(page):
     expect(page.locator("#photo-random")).to_be_hidden()  # contoh tidak bisa dibaca tanpa internet
     page.context.set_offline(False)
     expect(page.locator("#photo-gallery button")).to_have_count(20)
-    page.wait_for_function("document.querySelector('#photo-gallery img').naturalWidth > 0")
+    expect(page.locator("#photo-gallery img").first).not_to_have_js_property("naturalWidth", 0)
 
 
 def test_beranda_beristirahat_saat_bingkai_diam(page):
