@@ -81,4 +81,4 @@ Kalau menambah ekspresi atau mengubah batas pencocokan, ubah `app/engine.py` dan
 - `Content-Security-Policy` hanya mengizinkan skrip, gaya, dan font dari situs sendiri. Pengecualian hanya untuk `/api/docs`.
 - Nama yang diketik pengguna dipasang sebagai teks, tidak pernah sebagai HTML, dan isi CSV diamankan dari rumus Excel.
 - Galat tak terduga dicatat di server. Pengguna hanya menerima pesan umum.
-- API tidak memakai login dan tidak membatasi jumlah permintaan per orang. Antrean mencegah server kelebihan beban, tetapi untuk pemakaian umum yang ramai sebaiknya tambahkan pembatas di nginx atau layanan sejenis.
+- API tidak memakai login. Antrean mencegah server kelebihan beban, dan contoh pengaturan nginx di `infra/` membatasi jumlah permintaan per alamat IP. Aplikasinya sendiri tidak punya pembatas per orang, jadi pasang pembatas serupa bila memakai hosting lain.
