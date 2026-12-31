@@ -265,6 +265,47 @@ def test_wajah_tersimpan_bertahan_diganti_nama_dan_dihapus(page):
     expect(page.locator("#people-empty")).to_be_visible()
 
 
+def add_person(page, photo, name):
+    page.evaluate("location.hash = 'tersimpan'")
+    with page.expect_file_chooser() as chooser:
+        page.click("#people-add")
+    chooser.value.set_files(IMG / photo)
+    page.fill("dialog input", name)
+    page.keyboard.press("Enter")
+    expect(page.locator(".person h2").filter(has_text=name)).to_be_visible()
+
+
+def test_cadangan_dipulihkan_setelah_data_dihapus(page):
+    add_person(page, "contoh-a.jpg", "Sari")
+    with page.expect_download() as info:
+        page.click("#people-backup")
+    assert info.value.suggested_filename.startswith("cadangan-wajah-")
+    backup = info.value.path().read_bytes()
+
+    page.click("#people-clear")
+    page.locator("dialog").get_by_role("button", name="Hapus semua").click()
+    expect(page.locator("#people-empty")).to_be_visible()
+
+    def restore(content):
+        with page.expect_file_chooser() as chooser:
+            page.click("#people-restore")
+        chooser.value.set_files({"name": "c.json", "mimeType": "application/json", "buffer": content})
+
+    restore(b"rusak")
+    expect(page.locator("#toast")).to_contain_text("bukan cadangan")
+    expect(page.locator("#people-empty")).to_be_visible()
+    restore(backup)
+    expect(page.locator(".person h2")).to_have_text("Sari")
+    restore(backup)
+    expect(page.locator("#toast")).to_contain_text("sudah ada")
+    expect(page.locator(".person")).to_have_count(1)
+
+    page.evaluate("location.hash = 'foto'")
+    page.evaluate(SEND, ["drop", "contoh-b"])
+    expect(page.locator("#photo-faces h3")).to_have_text("Sari", timeout=15_000)
+    expect(page.locator("#photo-faces .face-title")).to_contain_text("Kemiripan 0,71")
+
+
 def test_nama_pemilik_ada_di_kaki_semua_halaman(page):
     for view in ("kamera", "foto", "bandingkan", "tersimpan", "tentang"):
         page.evaluate("v => (location.hash = v)", view)

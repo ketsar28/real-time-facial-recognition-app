@@ -89,7 +89,11 @@ photos.setup();
 compare.setup();
 saved.setup();
 themeButton();
-listenForFiles(receiveFiles);
+listenForFiles(receiveFiles, (file) => {
+  if (document.querySelector("dialog[open]")) return;
+  location.hash = "tersimpan";
+  saved.restore(file);
+});
 $("#contoh-api").textContent = `curl -F "file=@foto.jpg" ${location.origin}/api/analyze`;
 addEventListener("hashchange", route);
 route();

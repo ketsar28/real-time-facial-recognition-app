@@ -45,9 +45,10 @@ export async function fetchSample(name) {
   return new File([await response.blob()], `${name}.jpg`, { type: "image/jpeg" });
 }
 
-export function pickFiles(multiple, onfiles) {
+export function pickFiles(multiple, onfiles, accept = "image/*") {
   const input = $("#pemilih");
   input.multiple = multiple;
+  input.accept = accept;
   input.value = "";
   input.onchange = () => input.files.length && onfiles([...input.files]);
   input.click();
@@ -61,14 +62,19 @@ export function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
 
-/** `receive(files, target)` dipanggil untuk seretan dan tempelan di halaman mana pun. */
-export function listenForFiles(receive) {
+/**
+ * `receive(files, target)` dipanggil untuk seretan dan tempelan di halaman mana pun, dan
+ * `receiveBackup(file)` untuk berkas cadangan.
+ */
+export function listenForFiles(receive, receiveBackup) {
   const veil = $("#lepas");
   let depth = 0;
   const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes("Files");
   const images = (list) => [...list].filter((f) => f.type.startsWith("image/"));
   const accept = (list, target) => {
     const files = images(list);
+    const backup = [...list].find((f) => /\.json$/i.test(f.name));
+    if (backup) return receiveBackup(backup);
     if (files.length) receive(files, target);
     else if (list.length) toast("Yang bisa dipakai hanya foto, misalnya JPG, PNG, atau WebP.");
   };

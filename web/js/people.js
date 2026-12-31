@@ -1,3 +1,4 @@
+import { mergePeople } from "./backup.js";
 import { MODEL } from "./format.js";
 
 // Wajah tersimpan. Datanya hanya ada di browser ini (IndexedDB), tidak pernah disimpan server.
@@ -31,6 +32,8 @@ async function refresh() {
   listeners.forEach((fn) => fn(cache));
 }
 
+const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+
 export const people = () => cache;
 export const onPeople = (fn) => listeners.add(fn);
 export const loadPeople = refresh;
@@ -38,13 +41,21 @@ export const loadPeople = refresh;
 /** Nama yang sama berarti orang yang sama: contohnya ditambahkan, bukan dibuat baru. */
 export async function addSample(name, embedding, thumb) {
   const known = cache.find((p) => p.name.toLowerCase() === name.toLowerCase());
-  const person = known ?? { id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, name, samples: [] };
+  const person = known ?? { id: newId(), name, samples: [] };
   // Tanpa izin ini browser boleh menghapus data saat ruangnya habis.
   if (!cache.length) navigator.storage?.persist?.().catch(() => {});
   const samples = [...person.samples, { embedding, thumb, model: MODEL }].slice(-MAX_SAMPLES);
   await run("readwrite", (store) => store.put({ ...person, samples }));
   await refresh();
   return { added: Boolean(known), count: samples.length };
+}
+
+/** Masukkan orang dari cadangan. Data yang sudah ada tidak dihapus. */
+export async function restorePeople(incoming) {
+  const merged = mergePeople(cache, incoming, { limit: MAX_SAMPLES, newId });
+  if (merged.people.length) await run("readwrite", (store) => merged.people.forEach((person) => store.put(person)));
+  await refresh();
+  return { added: merged.added, updated: merged.people.length - merged.added };
 }
 
 export async function renamePerson(id, name) {

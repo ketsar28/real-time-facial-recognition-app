@@ -1,9 +1,10 @@
 import { analyze } from "./api.js";
+import { makeBackup, readBackup } from "./backup.js";
 import { $, askName, confirmAction, h, openDialog, toast } from "./dom.js";
 import { faceThumb } from "./draw.js";
-import { loadImage, pickFiles, preparePhoto } from "./files.js";
+import { download, loadImage, pickFiles, preparePhoto } from "./files.js";
 import { noteText } from "./format.js";
-import { addSample, onPeople, people, removeEveryone, removePerson, renamePerson } from "./people.js";
+import { addSample, onPeople, people, removeEveryone, removePerson, renamePerson, restorePeople } from "./people.js";
 
 function choose(faces) {
   return new Promise((resolve) => {
@@ -42,6 +43,22 @@ export async function addFromPhoto(file, name = null) {
   }
 }
 
+function backup() {
+  const date = new Date().toLocaleDateString("sv-SE"); // tahun-bulan-tanggal
+  download(new Blob([JSON.stringify(makeBackup(people()))], { type: "application/json" }), `cadangan-wajah-${date}.json`);
+  toast("Cadangan diunduh. Isinya data wajah, jadi simpan di tempat yang aman.");
+}
+
+export async function restore(file) {
+  try {
+    const { added, updated } = await restorePeople(readBackup(await file.text()));
+    const parts = [added && `${added} orang ditambahkan`, updated && `${updated} orang dilengkapi`].filter(Boolean);
+    toast(parts.length ? `Cadangan dipulihkan: ${parts.join(", ")}.` : "Semua orang di cadangan itu sudah ada di sini.");
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
 const guard = (fn) => async () => {
   try {
     await fn();
@@ -52,7 +69,7 @@ const guard = (fn) => async () => {
 
 function render(list) {
   $("#people-empty").hidden = list.length > 0;
-  $("#people-clear").hidden = list.length === 0;
+  $("#people-clear").hidden = $("#people-backup").hidden = list.length === 0;
   $("#people-list").replaceChildren(...list.map((person) =>
     h("li", { class: "person" },
       h("div", {}, h("h2", {}, person.name), h("p", { class: "hint" }, `${person.samples.length} contoh wajah`)),
@@ -73,6 +90,8 @@ function render(list) {
 export function setup() {
   onPeople(render);
   $("#people-add").addEventListener("click", () => pickFiles(false, ([file]) => addFromPhoto(file)));
+  $("#people-backup").addEventListener("click", backup);
+  $("#people-restore").addEventListener("click", () => pickFiles(false, ([file]) => restore(file), ".json,application/json"));
   $("#people-clear").addEventListener("click", guard(async () => {
     if (await confirmAction({ title: "Hapus semua wajah?", text: `${people().length} orang akan dihapus dari browser ini dan tidak bisa dikembalikan.`, submit: "Hapus semua" }))
       await removeEveryone();
