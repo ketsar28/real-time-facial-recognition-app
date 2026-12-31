@@ -63,6 +63,12 @@ export async function openSamples(samples, onfiles) {
 export const thumb = (sample, width, height) =>
   h("img", { src: `/img/${sample.thumb}`, width: String(width), height: String(height), alt: "", loading: "lazy" });
 
+/** Tanpa internet foto tidak bisa dianalisis, jadi contohnya baru dipasang setelah tersambung. */
+export function whenOnline(show) {
+  if (navigator.onLine) show();
+  else addEventListener("online", show, { once: true });
+}
+
 export function tiles(samples, onpick) {
   return samples.map((sample) => {
     const wide = GROUPS.includes(sample);

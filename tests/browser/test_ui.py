@@ -459,7 +459,9 @@ def test_tampilan_tetap_terbuka_tanpa_internet(page):
     page.context.set_offline(True)
     page.goto("/foto")
     expect(page.get_by_role("heading", name="Baca wajah dari foto")).to_be_visible()
+    expect(page.locator("#photo-random")).to_be_hidden()  # contoh tidak bisa dibaca tanpa internet
     page.context.set_offline(False)
+    expect(page.locator("#photo-gallery button")).to_have_count(20)
 
 
 def test_beranda_beristirahat_saat_bingkai_diam(page):

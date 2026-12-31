@@ -259,6 +259,7 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 
 
 /* Foto contoh */
 .samples-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 16px; }
+.samples-head:has(+ :empty) { display: none; }
 .samples-head h2 { font-size: 1.35rem; }
 .versus ~ .samples-head { margin: 32px 0 14px; }
 .gallery { display: grid; grid-auto-flow: dense; grid-template-columns: repeat(auto-fill, minmax(clamp(88px, 11vw, 138px), 1fr)); gap: clamp(8px, 1.2vw, 14px); }

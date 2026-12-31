@@ -2,7 +2,7 @@ import { analyze } from "./api.js";
 import { $, h, openDialog, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
 import { loadImage, pickFiles, preparePhoto } from "./files.js";
-import { PAIRS, PORTRAITS, chooseSample, openSamples, shuffled, thumb } from "./gallery.js";
+import { PAIRS, PORTRAITS, chooseSample, openSamples, shuffled, thumb, whenOnline } from "./gallery.js";
 import { decimal, noteText, similarity, verdictOf } from "./format.js";
 import { calm, clamp, countUp, ease, loop } from "./motion.js";
 
@@ -226,8 +226,8 @@ export function setup() {
     run();
   });
   $("#cmp-random").addEventListener("click", () => start(shuffled(PORTRAITS, 2)));
-  $("#cmp-samples").replaceChildren(...PAIRS.map((pair) =>
+  whenOnline(() => $("#cmp-samples").replaceChildren(...PAIRS.map((pair) =>
     h("button", { class: "pair", type: "button", onclick: () => start(pair.photos) },
-      pair.photos.map((photo) => thumb(photo, 72, 72)), h("span", {}, pair.label))));
+      pair.photos.map((photo) => thumb(photo, 72, 72)), h("span", {}, pair.label)))));
   new ResizeObserver(animate).observe($(".versus"));
 }

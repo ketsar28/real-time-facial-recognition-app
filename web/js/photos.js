@@ -5,7 +5,7 @@ import { $, askName, h, openDialog, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
 import { download, loadImage, pickFiles, preparePhoto } from "./files.js";
 import { ageShort, identity, recognize, saveHint, toCsv } from "./format.js";
-import { GROUPS, PORTRAITS, chooseSample, openSamples, shuffled, tiles } from "./gallery.js";
+import { GROUPS, PORTRAITS, chooseSample, openSamples, shuffled, tiles, whenOnline } from "./gallery.js";
 import { calm, ease, loop } from "./motion.js";
 import { addSample, onPeople, people } from "./people.js";
 
@@ -262,7 +262,7 @@ export function setup() {
   });
   $("#photo-sample").addEventListener("click", () => start([{ file: "contoh-kelompok.jpg" }]));
   $("#photo-random").addEventListener("click", () => start(shuffled(PORTRAITS, 4)));
-  $("#photo-gallery").replaceChildren(...tiles([...GROUPS, ...PORTRAITS], (sample) => start([sample])));
+  whenOnline(() => $("#photo-gallery").replaceChildren(...tiles([...GROUPS, ...PORTRAITS], (sample) => start([sample]))));
   $("#photo-stage").addEventListener("click", enlarge);
   $("#photo-replace").addEventListener("click", replaceCurrent);
   $("#photo-remove").addEventListener("click", () => remove(current));
