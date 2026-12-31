@@ -72,8 +72,11 @@ function ring(ctx, code, spot, grow, alpha) {
   ctx.restore();
 }
 
-function say(ctx, text, x, y, size, { weight = 600, color = PALE, align = "left" } = {}) {
+/** Tulis teks. Bila `room` diisi, hurufnya mengecil sampai muat di lebar itu. */
+function say(ctx, text, x, y, size, { weight = 600, color = PALE, align = "left", room = Infinity } = {}) {
   ctx.font = `${weight} ${size}px ${FONT}`;
+  const wide = ctx.measureText(text).width;
+  if (wide > room) ctx.font = `${weight} ${(size * room) / wide}px ${FONT}`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
@@ -82,10 +85,11 @@ function say(ctx, text, x, y, size, { weight = 600, color = PALE, align = "left"
 }
 
 function readings(ctx, x, y, width, size, k) {
+  const room = canvas.clientWidth - x - 2;
   ctx.save();
   ctx.globalAlpha = k;
-  say(ctx, "20 sampai 29", x, y, size * 1.75, { weight: 700 });
-  say(ctx, "tahun, perkiraan usia", x, y + size * 1.5, size, { weight: 450 });
+  say(ctx, "20 sampai 29", x, y, size * 1.75, { weight: 700, room });
+  say(ctx, "tahun, perkiraan usia", x, y + size * 1.5, size, { weight: 450, room });
   Object.entries(EMOTIONS).slice(0, 5).forEach(([key, { label, color }], i) => {
     const top = y + size * (3.4 + i * 1.95);
     const t = between(k, 0.15 + i * 0.1, 0.6 + i * 0.1);

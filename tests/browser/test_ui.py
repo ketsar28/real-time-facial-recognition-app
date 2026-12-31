@@ -272,16 +272,63 @@ def test_tema_diingat(page):
     assert page.evaluate("document.documentElement.dataset.theme") != before
 
 
-@pytest.mark.parametrize("width", [320, 390, 768, 1280])
-def test_halaman_tidak_melebar_ke_samping(page, width):
-    page.set_viewport_size({"width": width, "height": 780})
+def assert_fits(page, where):
+    """Tidak ada yang keluar dari layar, dan semua tombol cukup besar untuk jari."""
+    width = page.viewport_size["width"]
+    assert page.evaluate("document.documentElement.scrollWidth") <= width, where
+    small, outside = page.evaluate(
+        """(width) => {
+            const shown = [...document.querySelectorAll("button, .btn, .tabs a")]
+                .filter((e) => e.checkVisibility({ visibilityProperty: true }) && e.offsetWidth);
+            const box = (e) => e.getBoundingClientRect();
+            const names = (list) => list.map((e) => e.textContent.trim());
+            return [
+                names(shown.filter((e) => box(e).height < 40)),
+                names(shown.filter((e) => box(e).left < -1 || box(e).right > width + 1)),
+            ];
+        }""",
+        width,
+    )
+    assert small == [], where
+    assert outside == [], where
+
+
+# Dua ukuran terakhir adalah HP yang dimiringkan.
+SIZES = [(320, 568), (390, 844), (768, 1024), (1280, 780), (568, 320), (844, 390)]
+
+
+@pytest.mark.parametrize("size", SIZES, ids=lambda s: f"{s[0]}x{s[1]}")
+def test_semua_halaman_muat_di_layar(page, size):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    expect(page.locator("#cam-start")).to_be_in_viewport(ratio=1)
     for view in ("kamera", "foto", "bandingkan", "tersimpan", "tentang"):
         page.evaluate("v => (location.hash = v)", view)
         expect(page.locator(f"#view-{view}")).to_be_visible()
-        assert page.evaluate("document.documentElement.scrollWidth") <= width, view
-        small = page.evaluate(
-            """() => [...document.querySelectorAll("button, .btn, .tabs a")]
-                .filter((e) => e.offsetParent && e.getBoundingClientRect().height < 40)
-                .map((e) => e.textContent.trim())"""
-        )
-        assert small == [], view
+        assert_fits(page, view)
+
+
+@pytest.mark.parametrize("size", [(320, 568), (568, 320)], ids=lambda s: f"{s[0]}x{s[1]}")
+def test_hasil_muat_di_layar_kecil(page, size):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.evaluate("location.hash = 'foto'")
+    page.click("#photo-sample")
+    expect(page.locator("#photo-faces .face")).to_have_count(7, timeout=30_000)
+    assert_fits(page, "hasil foto")
+
+    page.locator("#photo-faces .btn").first.click()
+    page.fill("dialog input", "Muhammad Abdurrahman Wijayakusuma Putra")
+    page.keyboard.press("Enter")
+    expect(page.locator("dialog[open]")).to_have_count(0)
+    page.evaluate("location.hash = 'tersimpan'")
+    expect(page.locator(".person h2")).to_be_visible()
+    assert_fits(page, "wajah tersimpan")
+
+    page.evaluate("location.hash = 'bandingkan'")
+    page.locator("#cmp-samples .pair").first.click()
+    expect(page.locator("#cmp-result h2")).to_be_visible(timeout=30_000)
+    assert_fits(page, "hasil perbandingan")
+
+    page.evaluate("location.hash = 'kamera'")
+    page.click("#cam-start")
+    expect(page.locator("#cam-faces .face").first).to_be_visible(timeout=30_000)
+    assert_fits(page, "kamera menyala")

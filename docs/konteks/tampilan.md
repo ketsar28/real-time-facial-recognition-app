@@ -57,11 +57,27 @@ Semua gerakan bercerita tentang hal yang sama: wajah dicari, dikunci, lalu dibac
 - Putaran gambar memakai `loop` dan harus berhenti bila tidak terlihat. Adegan beranda berhenti saat kamera menyala.
 - Tanyakan `calm()` sebelum menganimasikan dengan JavaScript. Bila benar, tampilkan langsung keadaan akhirnya.
 - Kartu kamera dibuat ulang beberapa kali per detik. Hanya kartu wajah baru yang boleh diberi `enter`, supaya tidak berkedip.
-- Di HP, menu berada di bawah layar.
+
+## Ukuran layar
+
+| Layar | Susunan |
+| --- | --- |
+| Lebar di atas 1000 piksel | Gambar di kiri, hasil di kanan |
+| Lebar sampai 1000 piksel | Satu kolom, hasil di bawah gambar |
+| Tegak, lebar sampai 1100 piksel | Adegan gulir: gambar di atas, teks di bawah |
+| Lebar sampai 760 piksel | Menu pindah ke bawah layar |
+| Lebar sampai 420 piksel | Tombol berbagi baris, isian nama disusun ke bawah |
+| Tinggi sampai 500 piksel | HP dimiringkan: menu tetap di atas, gambar dan hasil bersebelahan |
+
+- Tinggi bilah atas ada di variabel `--bar`, dan menu bawah di `--menu`. Pakai keduanya, jangan menulis angkanya langsung.
+- Jarak tepi `--gap` sudah memperhitungkan lekukan kamera di HP.
+- Teks di kanvas diberi batas lebar lewat pilihan `room` pada `say()` di `story.js`, supaya mengecil dan tidak terpotong.
+- Periksa halaman dalam keadaan terisi, bukan hanya kosong: ada foto, ada nama panjang, dan kamera menyala.
 
 ## Yang harus dijaga
 
-- Tidak ada geser ke samping dari lebar 320 piksel ke atas.
+- Tidak ada geser ke samping dari lebar 320 piksel ke atas, tegak maupun miring.
+- Tombol "Nyalakan kamera" terlihat tanpa menggulir di semua ukuran.
 - Area sentuh minimal 40 piksel.
 - Semua bisa dipakai dengan keyboard, dan fokusnya terlihat.
 - Gerakan berhenti bila pengguna memilih `prefers-reduced-motion`.

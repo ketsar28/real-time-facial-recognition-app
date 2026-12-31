@@ -30,10 +30,11 @@ const center = ({ box }) => [box.x + box.width / 2, box.y + box.height / 2];
 /** Letakkan semua wajah di antara bilah atas dan tulisan. */
 function measure() {
   const width = root.clientWidth;
-  const top = 84;
-  const room = Math.max(160, copy.offsetTop - top);
+  const top = $(".top").offsetHeight + 16;
+  const room = Math.max(120, copy.offsetTop - top);
   const tall = FACES.bottom - FACES.top;
-  const scale = Math.max(width / GROUP.width, (room * 0.7) / tall);
+  // Fotonya harus sampai ke bagian yang sudah gelap, supaya tepi bawahnya tidak terlihat.
+  const scale = Math.max(width / GROUP.width, (room * 0.7) / tall, (root.clientHeight * 0.8) / GROUP.height);
   const y = Math.min(0, top + (room - tall * scale) / 2 - FACES.top * scale);
   base = { width, scale, y, middle: top + room / 2 };
 }

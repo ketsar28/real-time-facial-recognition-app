@@ -17,7 +17,9 @@
   --danger: #a92f29;
   --stage: #101213;
   --radius: 10px;
-  --gap: clamp(16px, 2.4vw, 32px);
+  --bar: 68px; /* tinggi bilah atas */
+  /* Jarak tepi, dengan ruang untuk lekukan kamera saat HP dimiringkan */
+  --gap: max(clamp(16px, 2.4vw, 32px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 }
 [data-theme="gelap"] {
   color-scheme: dark;
@@ -62,16 +64,17 @@ main:focus { outline: none; box-shadow: none; }
 /* Bilah atas */
 .top {
   position: sticky; top: 0; z-index: 10; background: var(--bg); transition: background-color 0.3s, color 0.3s;
-  display: flex; align-items: center; gap: 12px 28px; height: 68px; padding: 0 max(var(--gap), (100vw - 1360px) / 2 + var(--gap));
+  display: flex; align-items: center; gap: 12px clamp(12px, 2.4vw, 28px); height: var(--bar); padding: 0 max(var(--gap), (100vw - 1360px) / 2 + var(--gap));
   view-transition-name: bilah;
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.08rem; text-decoration: none; white-space: nowrap; }
+.brand { flex: none; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.08rem; text-decoration: none; white-space: nowrap; }
 .tabs { position: relative; display: flex; gap: 4px; margin-right: auto; }
-.tabs a { position: relative; padding: 9px 14px; text-decoration: none; color: var(--muted); font-weight: 560; transition: color 0.2s; }
+.top .btn { flex: none; white-space: nowrap; }
+.tabs a { position: relative; padding: 9px clamp(8px, 1.2vw, 14px); text-decoration: none; color: var(--muted); font-weight: 560; transition: color 0.2s; }
 .tabs a:hover, .tabs a[aria-current] { color: var(--ink); }
 /* Beranda memakai foto sampai ke tepi atas, jadi bilahnya tembus pandang sebelum digulir */
 [data-view="kamera"]:not(.live, .scrolled) .top { background: none; color: #f4f4f0; }
-[data-view="kamera"]:not(.live) main { margin-top: -68px; }
+[data-view="kamera"]:not(.live) main { margin-top: calc(var(--bar) * -1); }
 [data-view="kamera"]:not(.live, .scrolled) .top :is(.tabs a, .btn-quiet) { color: rgb(244 244 240 / 82%); }
 [data-view="kamera"]:not(.live, .scrolled) .top :is(.tabs a:hover, .tabs a[aria-current], .btn-quiet:hover) { color: #fff; }
 
@@ -116,7 +119,7 @@ main:focus { outline: none; box-shadow: none; }
 .label { font-weight: 600; }
 
 /* Bidang kerja: gambar di kiri, hasil di kanan */
-main { min-height: calc(100svh - 68px); }
+main { min-height: calc(100svh - var(--bar)); }
 .view:not(.view-wide), .workbench { max-width: 1360px; margin-inline: auto; }
 .view:not(.view-wide), .view-wide > .workbench { padding: 12px var(--gap) 72px; }
 .workbench { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--gap); align-items: start; }
@@ -141,13 +144,13 @@ main { min-height: calc(100svh - 68px); }
 .panel { min-width: 0; }
 .panel-title { font-size: 1.35rem; margin-bottom: 14px; }
 .problem { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--danger); color: var(--danger); font-weight: 540; }
-.faces { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.faces { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .faces:empty { display: none; }
 #photo-faces, #cam-faces { max-height: min(74vh, 780px); overflow-y: auto; scrollbar-width: thin; }
 .face { display: grid; gap: 10px; padding: 16px; background: var(--panel); }
-.face-head { display: flex; align-items: center; gap: 12px; }
+.face-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 .face-thumb { width: 52px; height: 52px; border-radius: 6px; flex: none; }
-.face-title { min-width: 0; margin-right: auto; }
+.face-title { flex: 1 1 88px; min-width: 0; }
 .face-title h3 { overflow-wrap: anywhere; }
 .face-title p { color: var(--muted); font-size: 0.95rem; }
 .mood { display: flex; justify-content: space-between; }
@@ -187,7 +190,7 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 
 
 /* Adegan gulir: layar ditahan selama satu wajah dibaca */
 .story { background: #101213; height: 560vh; }
-.story-pin { position: sticky; top: 0; height: 100svh; max-width: 1360px; margin: 0 auto; padding: 84px var(--gap) 32px; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 5vw, 80px); align-items: center; }
+.story-pin { position: sticky; top: 0; height: 100svh; max-width: 1360px; margin: 0 auto; padding: calc(var(--bar) + 16px) var(--gap) 32px; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 5vw, 80px); align-items: center; }
 .story canvas { grid-area: 1 / 2; width: 100%; height: 100%; min-height: 0; }
 .story-steps { grid-area: 1 / 1; display: grid; }
 .story-step { grid-area: 1 / 1; align-self: center; display: grid; gap: 16px; opacity: 0; transform: translateY(28px); transition: opacity 0.35s, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -343,48 +346,108 @@ pre { overflow-x: auto; padding: 16px; background: var(--stage); color: #eeefea;
 [data-move="tema"]::view-transition-old(root) { animation: none; }
 [data-move="tema"]::view-transition-new(root) { animation: buka-tema 0.65s cubic-bezier(0.5, 0, 0.2, 1) both; mix-blend-mode: normal; }
 
-@media (max-width: 1000px) {
+/* Layar sedang: gambar di atas, hasil di bawah */
+@media (max-width: 1000px) and (min-height: 501px) {
   .workbench { grid-template-columns: minmax(0, 1fr); }
   #photo-faces, #cam-faces { max-height: none; }
   .stage > img, .stage > video { max-height: 62vh; }
 }
-@media (max-width: 760px) {
-  .top { height: 60px; justify-content: space-between; }
-  [data-view="kamera"]:not(.live) main { margin-top: -60px; }
-  /* Di HP menunya pindah ke bawah supaya terjangkau ibu jari */
-  body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
-  .tabs {
-    position: fixed; z-index: 11; left: 0; right: 0; bottom: 0; justify-content: space-around; gap: 0; margin: 0;
-    padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); box-shadow: 0 -1px 0 var(--line);
-  }
-  .tabs a { padding: 11px clamp(4px, 1.9vw, 10px); font-size: clamp(0.78rem, 3.6vw, 0.95rem); }
-  .tab-mark { top: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); }
-  [data-view="kamera"]:not(.live, .scrolled) .top .tabs a { color: var(--muted); }
-  [data-view="kamera"]:not(.live, .scrolled) .top .tabs a[aria-current] { color: var(--ink); }
-  .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
-  .hero { min-height: max(calc(100svh - 60px), 620px); }
-  .hero::after { background: linear-gradient(rgb(16 18 19 / 72%), transparent 100px, transparent 34%, rgb(16 18 19 / 88%) 58%, #101213 74%); }
-  .hero-copy { grid-template-columns: minmax(0, 1fr); bottom: 24px; }
-  .hero-side .btn { flex: 1; }
-  .story-pin { height: calc(100svh - 60px); padding: 68px var(--gap) 16px; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 12px; }
+
+/* Adegan gulir ditumpuk di HP dan tablet yang tegak */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .story-pin { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 16px; padding-bottom: clamp(16px, 5vh, 64px); }
   .story canvas { grid-area: 1 / 1; }
   .story-steps { grid-area: 2 / 1; }
   .story-step { align-self: start; gap: 8px; }
-  .story-step p { font-size: 1rem; }
-  .drop-pair { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr 200px; }
-  .ghosts { grid-template-columns: repeat(3, 1fr); }
-  .ghosts i:nth-child(n + 4) { display: none; }
+}
+
+@media (max-width: 760px) {
   .steps { grid-template-columns: 1fr; }
   .stage { min-height: 160px; }
   .stage-bar .btn { flex: 1 1 auto; }
-  .drop { min-height: 220px; }
+  .drop { min-height: 200px; }
+  .hero-side .btn { flex: 1 1 auto; }
 }
+
+/* HP tegak: menu pindah ke bawah supaya terjangkau ibu jari */
+@media (max-width: 760px) and (min-height: 501px) {
+  :root { --bar: 60px; --menu: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  body { padding-bottom: var(--menu); }
+  .top { justify-content: space-between; }
+  .tabs {
+    position: fixed; z-index: 11; left: 0; right: 0; bottom: 0; justify-content: space-around; gap: 0; margin: 0;
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--panel); box-shadow: 0 -1px 0 var(--line);
+  }
+  .tabs a { padding: 11px clamp(4px, 1.9vw, 10px); font-size: clamp(0.78rem, 3.6vw, 0.95rem); }
+  .tab-mark { top: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  [data-view="kamera"]:not(.live, .scrolled) .top .tabs a { color: var(--muted); }
+  [data-view="kamera"]:not(.live, .scrolled) .top .tabs a[aria-current] { color: var(--ink); }
+  .toast { bottom: calc(var(--menu) + 16px); }
+  .hero { min-height: calc(100svh - var(--menu)); }
+  .hero::after { background: linear-gradient(rgb(16 18 19 / 72%), transparent 100px, transparent 34%, rgb(16 18 19 / 88%) 58%, #101213 74%); }
+  .hero-copy { grid-template-columns: minmax(0, 1fr); bottom: 24px; }
+  .story-pin { height: calc(100svh - var(--menu)); padding: calc(var(--bar) + 8px) var(--gap) 16px; gap: 12px; }
+  .story-step p { font-size: 1rem; }
+  .drop-pair { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr clamp(150px, 24svh, 200px); }
+  .ghosts { grid-template-columns: repeat(3, 1fr); }
+  .ghosts i:nth-child(n + 4) { display: none; }
+}
+/* HP pendek: judul dan tombol didahulukan */
+@media (max-width: 760px) and (min-height: 501px) and (max-height: 680px) {
+  .hero-copy { gap: 14px; bottom: 16px; }
+  .hero-copy h1 { font-size: clamp(1.6rem, 7.6vw, 2.1rem); }
+  .hero-side > p:not(.hint, .problem) { display: none; }
+}
+
+/* HP dimiringkan: tinggi layar sangat terbatas, jadi semuanya disusun ke samping */
+@media (max-height: 500px) {
+  :root { --bar: 52px; }
+  .tabs a { padding-block: 10px; }
+  .hero { min-height: 100svh; }
+  .hero::after { background: linear-gradient(rgb(16 18 19 / 72%), transparent 80px, transparent 40%, rgb(16 18 19 / 92%) 76%); }
+  .hero-copy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; bottom: 16px; }
+  .hero-copy h1 { font-size: clamp(1.25rem, 3.4vw, 2rem); line-height: 1.1; }
+  .hero-side > p:not(.problem) { display: none; }
+  .hero-side .problem { max-width: 44ch; }
+  .story-pin { padding-block: calc(var(--bar) + 8px) 12px; }
+  .story-step { gap: 8px; }
+  .story-step h3 { font-size: clamp(1.3rem, 3.6vw, 2rem); }
+  .story-step p { font-size: 0.98rem; }
+  .closing-in { padding-block: 40px; }
+  .workbench { grid-template-columns: minmax(0, 1fr) clamp(230px, 36vw, 340px); gap: 16px; }
+  .stage { min-height: 0; }
+  .stage > img, .stage > video { max-height: calc(100svh - var(--bar) - 78px); }
+  #photo-faces, #cam-faces { max-height: calc(100svh - var(--bar) - 56px); }
+  .face { padding: 12px; }
+  .face-title { flex-basis: 128px; }
+  .drop-pair { min-height: calc(100svh - var(--bar) - 96px); }
+  .drop { min-height: 0; padding: 16px; }
+  .toast { bottom: 12px; }
+}
+@media (max-height: 500px) and (max-width: 700px) {
+  .brand { font-size: 0; gap: 0; }
+  .tabs { gap: 0; }
+  .top .btn { padding-inline: 8px; }
+  .sample span { left: 10px; right: 10px; bottom: 10px; padding-inline: 6px; font-size: 0.88rem; }
+}
+
 @media (max-width: 420px) {
   .slot .drop span { display: none; }
-  .stage-bar { display: grid; grid-template-columns: 1fr 1fr; }
-  .slot .stage-bar { grid-template-columns: 1fr; }
-  .btn-big { padding: 0 12px; }
-  .btn { white-space: normal; padding-block: 8px; line-height: 1.2; }
+  .btn { padding-inline: 10px; }
+  .btn-small { padding-inline: 10px; white-space: nowrap; }
+  .stage-bar .btn { flex: 1 1 calc(50% - 8px); }
+  .slot .stage-bar { gap: 6px; }
+  .slot .stage-bar .btn { flex: 1 1 0; padding-inline: 4px; }
+  .face { padding: 14px 12px; }
+  .face-head { gap: 10px; }
+  .face-thumb { width: 46px; height: 46px; }
+  .name-form { display: grid; gap: 12px; }
+  .name-preview { width: 72px; }
+  .name-fields .btn { justify-self: stretch; }
+  .closing .btn { flex: 1 1 auto; }
+  .pair { padding-right: 12px; }
+  .pair img { width: 60px; height: 60px; }
+  .pair span { margin-left: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
