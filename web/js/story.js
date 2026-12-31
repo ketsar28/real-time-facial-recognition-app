@@ -13,6 +13,7 @@ const FONT = '"Hanken Grotesk", system-ui, sans-serif';
 
 const root = $("#cam-story");
 const canvas = $("#story-canvas");
+const pin = $(".story-pin");
 const steps = [...root.querySelectorAll(".story-step")];
 let pictures = null;
 let running = false;
@@ -172,7 +173,7 @@ function draw(progress) {
 const wake = loop(() => {
   if (!running || !pictures || !canvas.clientWidth) return false;
   const area = root.getBoundingClientRect();
-  const progress = calm() ? 0.97 : clamp(-area.top / Math.max(1, area.height - innerHeight));
+  const progress = calm() ? 0.97 : clamp(-area.top / Math.max(1, area.height - pin.offsetHeight));
   if (progress !== shown) {
     shown = progress;
     draw(progress);
