@@ -113,10 +113,13 @@ def wait_painted(page, selector, wanted=True):
 
 def test_beranda_bergerak_dari_wajah_ke_wajah(page):
     wait_painted(page, "#hero-overlay")
-    first = page.evaluate("document.querySelector('#cam-idle').style.transform")
-    page.mouse.move(1150, 260)
-    page.wait_for_timeout(900)
-    assert page.evaluate("document.querySelector('#cam-idle').style.transform") != first
+    shift = "new DOMMatrix(document.querySelector('#cam-idle').style.transform).e"
+    assert page.evaluate(shift) > -10
+    page.mouse.move(1150, 260)  # wajah paling kanan, jadi fotonya bergeser ke kiri
+    deadline = time.monotonic() + 5
+    while page.evaluate(shift) > -60:
+        assert time.monotonic() < deadline, "foto tidak bergeser ke wajah yang ditunjuk"
+        page.wait_for_timeout(100)
 
 
 def test_adegan_gulir_menjelaskan_langkah_satu_per_satu(page):
