@@ -116,3 +116,20 @@ test("titik wajah ikut bergeser bersama kotaknya", () => {
   tracker.update([{ box: { ...box, x: 104 }, notes: [], landmarks: [[114, 70], [134, 70]] }], 100);
   assert.deepEqual(tracker.visible()[0].points, [[0.25, 0.25], [0.75, 0.25]]);
 });
+
+test("ringkasan sesi mencatat lama, jumlah wajah terbanyak, dan pembagian ekspresi", () => {
+  const log = new EmotionLog(2);
+  assert.equal(log.report(), null);
+  log.add(null, 1000, 0);
+  log.add("senang", 2000, 3);
+  log.add("senang", 3000, 1);
+  log.add("netral", 4100, 1);
+  const report = log.report();
+  assert.equal(report.seconds, 3);
+  assert.equal(report.most, 3);
+  assert.deepEqual(report.shares, { senang: 2 / 3, netral: 1 / 3 });
+  assert.deepEqual(report.history.at(-1), [3, 1, "netral"]);
+  assert.equal(log.ticks.length, 2);
+  log.reset();
+  assert.equal(log.report(), null);
+});

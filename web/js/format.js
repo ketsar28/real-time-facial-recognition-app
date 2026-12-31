@@ -73,6 +73,11 @@ export const identity = (match) => ({
 /** Kesimpulan dari satu nilai kemiripan, sama dengan yang dipakai /api/compare. */
 export const verdictOf = (score) => (score >= MATCH ? "sama" : score >= MAYBE ? "ragu" : "berbeda");
 
+export function durationText(seconds) {
+  const parts = [[Math.floor(seconds / 3600), "jam"], [Math.floor(seconds / 60) % 60, "menit"], [seconds % 60, "detik"]];
+  return parts.filter(([n]) => n).map(([n, unit]) => `${n} ${unit}`).join(" ") || "0 detik";
+}
+
 export const decimal = (value) => value.toFixed(2).replace(".", ",");
 
 // Sel yang diawali =, +, - atau @ bisa dijalankan Excel sebagai rumus, jadi diberi petik.

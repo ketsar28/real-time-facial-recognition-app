@@ -4,7 +4,7 @@ import { EMOTIONS, ageText, decimal, genderText, noteText, percent, topEmotions 
 import { calm } from "./motion.js";
 
 // Batang bergeser dari nilai sebelumnya. Kartu baru tumbuh dari kosong lewat CSS.
-function moodBar(scores, from) {
+export function moodBar(scores, from) {
   const parts = Object.entries(scores).filter(([, v]) => v >= 0.01);
   return h(
     "div",
@@ -17,7 +17,7 @@ function moodBar(scores, from) {
   );
 }
 
-function moodTable(scores) {
+export function moodTable(scores) {
   return h(
     "dl",
     { class: "mood-table" },

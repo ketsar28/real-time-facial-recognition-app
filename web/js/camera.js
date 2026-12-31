@@ -1,9 +1,9 @@
 import { analyze } from "./api.js";
-import { faceCard } from "./cards.js";
-import { $, askName, h, toast } from "./dom.js";
+import { faceCard, moodBar, moodTable } from "./cards.js";
+import { $, askName, h, openDialog, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
-import { canvasBlob } from "./files.js";
-import { EMOTIONS, ageShort, percent, recognize, saveHint } from "./format.js";
+import { canvasBlob, download } from "./files.js";
+import { EMOTIONS, ageShort, durationText, percent, recognize, saveHint, toCsv } from "./format.js";
 import * as hero from "./hero.js";
 import { calm, clamp, ease, loop, transition } from "./motion.js";
 import { addSample, people } from "./people.js";
@@ -36,6 +36,7 @@ let lastFull = 0;
 let speed = 0;
 let pressing = false;
 let onShot = () => {};
+let recap = null; // ringkasan sesi terakhir
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const mirrored = () => video.classList.contains("mirror");
@@ -108,6 +109,8 @@ async function flip() {
 
 export function stop() {
   session++;
+  if (stream) recap = log.report() ?? recap;
+  $("#cam-recap").hidden = !recap;
   aborter?.abort();
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
@@ -184,7 +187,7 @@ function run(mine) {
     const shown = tracker.visible();
     status.textContent = `${shown.length} wajah, ${speed.toFixed(0)} kali per detik`;
     if (shown.length !== list.childElementCount) renderFaces();
-    if (log.add(tracker.largest()?.emotion?.label ?? null, now)) renderTimeline();
+    if (log.add(tracker.largest()?.emotion?.label ?? null, now, shown.length)) renderTimeline();
     await wait(Math.max(0, MIN_GAP - (now - started)));
   });
   repeat(mine, async () => {
@@ -308,6 +311,20 @@ const paint = loop((now) => {
   if (!calm() && now - started < 1300) drawSweep(ctx, width, height, (now - started) / 1300);
 });
 
+function showRecap() {
+  const { seconds, most, shares, history } = recap;
+  const rows = [["detik", "jumlah_wajah", "ekspresi_wajah_terbesar"], ...history];
+  openDialog({
+    title: "Ringkasan sesi kamera",
+    body: h("div", { class: "stack" },
+      h("p", {}, `Kamera menyala ${durationText(seconds)}, paling banyak ${most} wajah sekaligus.`),
+      moodBar(shares),
+      moodTable(shares),
+      h("p", { class: "hint" }, "Dihitung setiap detik dari wajah terbesar. Ekspresi yang terbaca bukan ukuran perasaan. Nama tidak ikut dicatat."),
+      h("div", { class: "row" }, h("button", { class: "btn btn-main", type: "button", onclick: () => download(new Blob([toCsv(rows)], { type: "text/csv" }), "sesi-kamera.csv") }, "Unduh CSV"))),
+  });
+}
+
 async function shoot() {
   const canvas = document.createElement("canvas");
   canvas.width = video.videoWidth;
@@ -335,6 +352,7 @@ export function setup({ shot }) {
   for (const type of ["pointerup", "pointercancel"]) addEventListener(type, () => setTimeout(() => (pressing = false)));
   $("#cam-start").addEventListener("click", start);
   $("#cam-stop").addEventListener("click", () => transition(stop, "kamera"));
+  $("#cam-recap").addEventListener("click", showRecap);
   $("#cam-shot").addEventListener("click", () => shoot().catch((e) => toast(e.message)));
   $("#cam-flip").addEventListener("click", () => flip().catch((e) => toast(e.message)));
   const full = $("#cam-full");

@@ -153,7 +153,9 @@ export class Tracker {
   }
 }
 
-/** Satu titik per detik untuk grafik ekspresi, paling lama `limit` detik terakhir. */
+const HISTORY = 4 * 3600; // paling lama empat jam, supaya memorinya tidak terus bertambah
+
+/** Satu titik per detik: `limit` detik terakhir untuk grafik, dan seluruh sesi untuk ringkasan. */
 export class EmotionLog {
   constructor(limit = 60) {
     this.limit = limit;
@@ -163,13 +165,17 @@ export class EmotionLog {
   reset() {
     this.ticks = [];
     this.totals = {};
+    this.history = []; // [detik, jumlah wajah, ekspresi wajah terbesar]
+    this.first = null;
     this.count = 0;
     this.last = -Infinity;
   }
 
-  add(label, now) {
+  add(label, now, faces = label ? 1 : 0) {
     if (now - this.last < 1000) return false;
     this.last = now;
+    this.first ??= now;
+    if (this.history.length < HISTORY) this.history.push([Math.round((now - this.first) / 1000), faces, label]);
     this.ticks.push(label);
     if (this.ticks.length > this.limit) this.ticks.shift();
     if (label) {
@@ -177,6 +183,17 @@ export class EmotionLog {
       this.count++;
     }
     return true;
+  }
+
+  /** Ringkasan seluruh sesi, atau null bila belum ada wajah yang terbaca. */
+  report() {
+    if (!this.count) return null;
+    return {
+      seconds: Math.max(1, Math.round((this.last - this.first) / 1000)),
+      most: Math.max(...this.history.map(([, faces]) => faces)),
+      shares: Object.fromEntries(Object.entries(this.totals).map(([key, total]) => [key, total / this.count])),
+      history: this.history,
+    };
   }
 
   summary() {

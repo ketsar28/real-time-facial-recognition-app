@@ -364,6 +364,22 @@ def test_bandingkan_memilih_wajah_di_foto_kelompok(page):
     assert_fits(page, "pilihan wajah")
 
 
+def test_ringkasan_sesi_setelah_kamera_dimatikan(page):
+    expect(page.locator("#cam-recap")).to_be_hidden()
+    page.click("#cam-start")
+    expect(page.locator("#cam-summary")).to_contain_text("Paling sering", timeout=30_000)
+    page.click("#cam-stop")
+    page.click("#cam-recap")
+    dialog = page.locator("dialog")
+    expect(dialog).to_contain_text("wajah sekaligus")
+    with page.expect_download() as info:
+        dialog.get_by_role("button", name="Unduh CSV").click()
+    with open(info.value.path(), encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert rows
+    assert max(int(r["jumlah_wajah"]) for r in rows) >= 1
+
+
 def test_ganti_kamera_berpindah_dan_kembali(browser, url):
     # Video dari berkas hanya terbaca sebagai satu kamera, jadi test ini memakai Chrome tersendiri.
     chrome = browser.browser_type.launch(
