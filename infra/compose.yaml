@@ -16,7 +16,7 @@ services:
     pids_limit: 100
     restart: unless-stopped
     read_only: true
-    tmpfs: /tmp
+    tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     logging:
