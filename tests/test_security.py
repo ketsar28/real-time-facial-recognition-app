@@ -1,0 +1,53 @@
+"""Batas dan pagar keamanan server. Penjelasannya ada di docs/keamanan.md."""
+
+import asyncio
+
+import pytest
+
+from app.main import BodyLimit
+
+
+def send(limiter: BodyLimit, length: int, path: str = "/api/analyze") -> int:
+    """Kirim satu permintaan langsung ke pembatas, lalu kembalikan kode jawabannya."""
+    status = []
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def reply(message):
+        if message["type"] == "http.response.start":
+            status.append(message["status"])
+
+    headers = [(b"content-length", str(length).encode())]
+    scope = {"type": "http", "method": "POST", "path": path, "headers": headers}
+    asyncio.run(limiter(scope, receive, reply))
+    return status[0]
+
+
+async def accepts(scope, receive, reply):
+    await reply({"type": "http.response.start", "status": 200, "headers": []})
+
+
+def test_kiriman_serentak_yang_terlalu_banyak_ditolak():
+    limiter = BodyLimit(accepts, per_file=1_000_000)
+    assert send(limiter, 1_000_000) == 200
+    limiter.held = limiter.budget - 999_999  # keadaan saat banyak kiriman lain belum selesai
+    assert send(limiter, 1_000_000) == 503
+    assert send(limiter, 100_000) == 200  # bingkai kamera yang kecil masih muat
+
+
+def test_jatah_kembali_walaupun_permintaan_gagal():
+    async def breaks(scope, receive, reply):
+        raise RuntimeError
+
+    limiter = BodyLimit(breaks, per_file=1_000_000)
+    with pytest.raises(RuntimeError):
+        send(limiter, 500_000)
+    assert limiter.held == 0
+
+
+def test_dua_perbandingan_terbesar_masih_muat():
+    limiter = BodyLimit(accepts, per_file=1_000_000)
+    largest = 2 * 1_000_000 + 64 * 1024
+    limiter.held = largest
+    assert send(limiter, largest, "/api/compare") == 200

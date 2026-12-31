@@ -49,15 +49,25 @@ def error(status: int, code: str, message: str, headers: dict[str, str] | None =
     return JSONResponse({"error": {"code": code, "message": message}}, status, headers)
 
 
+def busy() -> JSONResponse:
+    return error(503, "busy", "Server sedang ramai. Coba lagi sebentar lagi.", {"Retry-After": "3"})
+
+
 def too_large(limit: int) -> str:
     return f"Foto terlalu besar. Batasnya {limit // 1024 // 1024} MB per foto."
 
 
 class BodyLimit:
-    """Tolak kiriman yang terlalu besar sebelum isinya dibaca."""
+    """Tolak kiriman yang terlalu besar sebelum isinya dibaca, dan batasi jumlah byte yang ditahan bersamaan.
+
+    Tanpa batas kedua, puluhan foto 10 MB yang datang serentak bisa menghabiskan memori server
+    sebelum antrean analisis sempat menolaknya.
+    """
 
     def __init__(self, app: ASGIApp, per_file: int) -> None:
         self.app, self.per_file = app, per_file
+        self.budget = 2 * (2 * per_file + 64 * 1024)  # cukup untuk dua perbandingan foto terbesar
+        self.held = 0  # hanya diubah di event loop, jadi tidak perlu kunci
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope["method"] != "POST":
@@ -71,7 +81,13 @@ class BodyLimit:
         if int(length) > limit:
             refusal = error(413, "file_too_large", too_large(self.per_file))
             return await refusal(scope, receive, send)
-        return await self.app(scope, receive, send)
+        if self.held + int(length) > self.budget:
+            return await busy()(scope, receive, send)
+        self.held += int(length)
+        try:
+            return await self.app(scope, receive, send)
+        finally:
+            self.held -= int(length)
 
 
 CSP = (
@@ -159,7 +175,7 @@ async def on_image_error(_: Request, e: ImageError) -> JSONResponse:
 
 @app.exception_handler(Busy)
 async def on_busy(_: Request, __: Busy) -> JSONResponse:
-    return error(503, "busy", "Server sedang ramai. Coba lagi sebentar lagi.", {"Retry-After": "3"})
+    return busy()
 
 
 @app.exception_handler(RequestValidationError)
@@ -211,6 +227,7 @@ async def info() -> InfoResponse:
 
 async def read_upload(file: UploadFile) -> bytes:
     data = await file.read()
+    await file.close()  # salinannya di /tmp ikut memakan memori, jadi langsung dibuang
     if len(data) > settings.max_upload_bytes:
         raise ApiError(413, "file_too_large", too_large(settings.max_upload_bytes))
     return data
@@ -266,9 +283,11 @@ async def compare(
             face = max(faces, key=lambda f: f.box[2] * f.box[3])
             engine.read_embedding(image, face)
             vectors.append(face.embedding)
+            size = _size(image)
+            del image  # foto pertama tidak ikut menunggu di memori saat foto kedua dibuka
             out = face_out(face)
             out.embedding = None
-            sides.append(CompareSide(image=_size(image), faces_found=len(faces), face=out))
+            sides.append(CompareSide(image=size, faces_found=len(faces), face=out))
         score = eng.similarity(*vectors)
         return CompareResponse(
             similarity=round(score, 4),
