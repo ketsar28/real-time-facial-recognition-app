@@ -30,6 +30,7 @@ let stream = null;
 let session = 0; // naik setiap kamera dinyalakan atau dimatikan, supaya putaran lama berhenti
 let aborter = null;
 let facing = "user";
+let device = null; // kamera tertentu, dipakai bila kameranya tidak punya keterangan depan atau belakang
 let visible = false;
 let lastFull = 0;
 let speed = 0;
@@ -62,7 +63,7 @@ async function start() {
   try {
     const media = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+      video: { ...(device ? { deviceId: { exact: device } } : { facingMode: facing }), width: { ideal: 1280 }, height: { ideal: 720 } },
     });
     if (mine !== session) return media.getTracks().forEach((t) => t.stop());
     stream = media;
@@ -83,12 +84,26 @@ async function start() {
     run(mine);
   } catch (e) {
     if (mine !== session) return;
+    device = null;
     stop();
     showProblem(CAMERA_PROBLEMS[e.name] ?? "Kamera gagal dinyalakan. Muat ulang halaman, lalu coba lagi.");
   } finally {
     button.disabled = false;
     button.textContent = "Nyalakan kamera";
   }
+}
+
+/** HP bertukar antara kamera depan dan belakang. Laptop berpindah ke webcam berikutnya. */
+async function flip() {
+  const now = stream?.getVideoTracks()[0].getSettings();
+  if (!now) return;
+  if (now.facingMode) facing = now.facingMode === "user" ? "environment" : "user";
+  else {
+    const cameras = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+    device = cameras[(cameras.findIndex((c) => c.deviceId === now.deviceId) + 1) % cameras.length].deviceId;
+  }
+  stop();
+  start();
 }
 
 export function stop() {
@@ -321,11 +336,7 @@ export function setup({ shot }) {
   $("#cam-start").addEventListener("click", start);
   $("#cam-stop").addEventListener("click", () => transition(stop, "kamera"));
   $("#cam-shot").addEventListener("click", () => shoot().catch((e) => toast(e.message)));
-  $("#cam-flip").addEventListener("click", () => {
-    facing = facing === "user" ? "environment" : "user";
-    stop();
-    start();
-  });
+  $("#cam-flip").addEventListener("click", () => flip().catch((e) => toast(e.message)));
   const full = $("#cam-full");
   full.hidden = !document.fullscreenEnabled;
   full.addEventListener("click", () => stage.requestFullscreen().catch(() => toast("Layar penuh tidak tersedia di sini.")));

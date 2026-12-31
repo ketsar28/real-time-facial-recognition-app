@@ -364,6 +364,29 @@ def test_bandingkan_memilih_wajah_di_foto_kelompok(page):
     assert_fits(page, "pilihan wajah")
 
 
+def test_ganti_kamera_berpindah_dan_kembali(browser, url):
+    # Video dari berkas hanya terbaca sebagai satu kamera, jadi test ini memakai Chrome tersendiri.
+    chrome = browser.browser_type.launch(
+        channel="chrome",
+        args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream=device-count=2"],
+    )
+    page = chrome.new_context(permissions=["camera"]).new_page()
+    page.goto(url)
+    page.click("#cam-start")
+    page.wait_for_selector("#cam-flip:visible", timeout=20_000)
+    used = "document.querySelector('#cam-video').srcObject?.getVideoTracks()[0].getSettings().deviceId"
+    first = page.evaluate(used)
+    for expected_same in (False, True):
+        before = page.evaluate(used)
+        page.click("#cam-flip")
+        deadline = time.monotonic() + 15
+        while page.evaluate(used) in (None, before):
+            assert time.monotonic() < deadline, "kamera tidak berpindah"
+            page.wait_for_timeout(100)
+        assert (page.evaluate(used) == first) is expected_same
+    chrome.close()
+
+
 def test_nama_pemilik_ada_di_kaki_semua_halaman(page):
     for view in ("kamera", "foto", "bandingkan", "tersimpan", "tentang"):
         page.evaluate("v => (location.hash = v)", view)
