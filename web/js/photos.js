@@ -12,6 +12,7 @@ const MAX_PHOTOS = 20;
 const photos = []; // { name, blob, url, width, height, state, faces, error, image }
 let current = null;
 let highlighted = null;
+let only = null; // nama orang yang fotonya sedang disaring
 let queue = Promise.resolve();
 
 const image = $("#photo-image");
@@ -31,6 +32,7 @@ export async function addPhotos(files, { replace = null } = {}) {
   const room = MAX_PHOTOS - photos.length + (replace ? 1 : 0);
   if (files.length > room) toast(`Paling banyak ${MAX_PHOTOS} foto sekaligus. Sisanya dilewati.`);
   let first = null;
+  only = null;
   for (const file of files.slice(0, room)) {
     try {
       const photo = { ...(await preparePhoto(file)), state: "antre", faces: null, error: "" };
@@ -68,6 +70,7 @@ async function read(photo) {
     photo.error = e.message;
   }
   if (photo === current) render();
+  else renderStrip(renderFilter()); // namanya mungkin baru muncul di foto ini
 }
 
 function remove(photo) {
@@ -105,8 +108,42 @@ function paint(now = performance.now()) {
     drawSweep(ctx, image.clientWidth, image.clientHeight, ((now - sweepAt) % 1500) / 1500);
 }
 
+/** Nama yang dikenali di semua foto, beserta jumlah fotonya. */
+function peopleInPhotos() {
+  const count = new Map();
+  for (const photo of photos)
+    for (const name of new Set((photo.faces ?? []).map((f) => f.name).filter(Boolean))) count.set(name, (count.get(name) ?? 0) + 1);
+  return [...count].sort((a, b) => a[0].localeCompare(b[0], "id"));
+}
+
+function renderFilter() {
+  const found = photos.length > 1 ? peopleInPhotos() : [];
+  if (!found.some(([name]) => name === only)) only = null;
+  const option = (name, label) =>
+    h("button", { class: "btn btn-small", type: "button", "aria-pressed": String(name === only), onclick: () => ((only = name), render()) }, label);
+  $("#photo-people").hidden = !found.length;
+  $("#photo-people").replaceChildren(...(found.length ? [option(null, "Semua foto"), ...found.map(([name, n]) => option(name, `${name}, ${n} foto`))] : []));
+  const shown = only ? photos.filter((p) => p.faces?.some((f) => f.name === only)) : photos;
+  if (current && !shown.includes(current)) current = shown[0];
+  return shown;
+}
+
+function renderStrip(shown) {
+  const strip = shown.map((photo) =>
+    h("li", {}, h(
+      "button",
+      { type: "button", "aria-label": `Lihat ${photo.name}`, "aria-current": photo === current ? "true" : null, onclick: () => ((current = photo), render()) },
+      h("img", { src: photo.url, alt: "" }),
+    )),
+  );
+  if (photos.length < MAX_PHOTOS)
+    strip.push(h("li", {}, h("button", { type: "button", class: "add", onclick: () => pickFiles(true, addPhotos) }, "Tambah foto")));
+  $("#photo-strip").replaceChildren(...strip);
+}
+
 function render() {
   highlighted = null;
+  const shown = renderFilter();
   const fresh = Boolean(current?.fresh);
   if (current) current.fresh = false;
   if (fresh) lockedAt = performance.now();
@@ -142,16 +179,7 @@ function render() {
       }),
     ),
   );
-  const strip = photos.map((photo) =>
-    h("li", {}, h(
-      "button",
-      { type: "button", "aria-label": `Lihat ${photo.name}`, "aria-current": photo === current ? "true" : null, onclick: () => ((current = photo), render()) },
-      h("img", { src: photo.url, alt: "" }),
-    )),
-  );
-  if (photos.length < MAX_PHOTOS)
-    strip.push(h("li", {}, h("button", { type: "button", class: "add", onclick: () => pickFiles(true, addPhotos) }, "Tambah foto")));
-  $("#photo-strip").replaceChildren(...strip);
+  renderStrip(shown);
   if (working && !sweepAt) sweepAt = performance.now();
   if (!working) sweepAt = 0;
   animate();

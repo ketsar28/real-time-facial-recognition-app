@@ -335,6 +335,20 @@ def test_wajah_yang_disamarkan_tidak_terbaca_lagi(page):
     expect(dialog.locator('.pick-row [aria-pressed="true"]')).to_have_count(7)
 
 
+def test_foto_disaring_menurut_orang(page):
+    add_person(page, "contoh-a.jpg", "Sari")
+    page.evaluate("location.hash = 'foto'")
+    with page.expect_file_chooser() as chooser:
+        page.click("#photo-pick")
+    chooser.value.set_files([IMG / "contoh-c.jpg", IMG / "contoh-b.jpg", IMG / "contoh-a.jpg"])
+    group = page.locator("#photo-people")
+    group.get_by_role("button", name="Sari, 2 foto").click(timeout=20_000)
+    expect(page.locator("#photo-strip img")).to_have_count(2)
+    expect(page.locator("#photo-faces h3")).to_have_text("Sari")
+    group.get_by_role("button", name="Semua foto").click()
+    expect(page.locator("#photo-strip img")).to_have_count(3)
+
+
 def test_nama_pemilik_ada_di_kaki_semua_halaman(page):
     for view in ("kamera", "foto", "bandingkan", "tersimpan", "tentang"):
         page.evaluate("v => (location.hash = v)", view)
