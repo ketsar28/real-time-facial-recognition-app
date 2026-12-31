@@ -94,6 +94,18 @@ Kalau menambah ekspresi atau mengubah batas pencocokan, ubah `app/engine.py` dan
 - Penggambaran beranda berhenti saat bingkainya diam, dan berhenti sepenuhnya bila tidak terlihat atau kamera menyala.
 - Berkas JavaScript dimuat bersamaan lewat `modulepreload`, tidak menunggu satu sama lain.
 - Teks dikompresi. Font disimpan browser selama setahun dan gambar selama 30 hari. Kalau isi gambar diganti, ganti juga nama berkasnya.
+- Galeri contoh memakai gambar kecil yang baru dimuat saat terlihat. Foto utuhnya diunduh saat dipilih.
+
+Hasil Lighthouse untuk beranda dengan simulasi HP, 31 Desember 2026:
+
+| Ukuran | 2.1.0 | 2.2.0 |
+| --- | --- | --- |
+| Data yang diunduh | 652 KB | 297 KB |
+| Gambar utama tampil (LCP) | 2,9 detik | 2,1 sampai 2,8 detik |
+| SEO, aksesibilitas, praktik terbaik | 100, 100, 100 | 100, 100, 100 |
+| Skor kecepatan | 56 | 61 sampai 67 |
+
+Skor kecepatannya diukur di laptop yang sedang sibuk, jadi lebih rendah dari keadaan sebenarnya: waktu tersendat (TBT) berubah antara 870 dan 9.810 ms untuk halaman yang sama, padahal waktu CPU yang dipakai halaman hanya sekitar 0,3 detik. Untuk angka yang lebih tepat, ukur di [PageSpeed Insights](https://pagespeed.web.dev/).
 
 ## Keamanan
 
