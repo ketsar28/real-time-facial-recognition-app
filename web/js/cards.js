@@ -1,6 +1,6 @@
 // Kartu hasil untuk satu wajah, dipakai halaman Kamera dan Foto.
 import { h } from "./dom.js";
-import { EMOTIONS, ageText, genderText, noteText, percent, topEmotions } from "./format.js";
+import { EMOTIONS, ageText, decimal, genderText, noteText, percent, topEmotions } from "./format.js";
 import { calm } from "./motion.js";
 
 // Batang bergeser dari nilai sebelumnya. Kartu baru tumbuh dari kosong lewat CSS.
@@ -49,6 +49,7 @@ export function faceCard(face, { number, onsave, onhover, open, ontoggle, enter,
         { class: "face-title" },
         h("h3", {}, face.name ?? `Wajah ${number}`),
         h("p", {}, facts.length ? facts.join(", ") : "Sedang dibaca"),
+        face.score && h("p", {}, face.name ? `Kemiripan ${decimal(face.score)}` : `Mungkin ${face.guess}, kemiripan ${decimal(face.score)}`),
       ),
       canSave && h("button", { class: "btn btn-small", type: "button", onclick: onsave }, "Simpan nama"),
     ),

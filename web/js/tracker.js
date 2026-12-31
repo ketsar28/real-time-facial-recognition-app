@@ -120,9 +120,16 @@ export class Tracker {
     }
     if (face.embedding) {
       track.embedding = face.embedding;
-      vote(track.names, face.match?.name ?? "", face.match?.score ?? 0.4);
-      const [name] = best(track.names);
-      track.name = name || null;
+      // Nama yang masih dugaan ikut dipilih sebagai pilihan tersendiri, ditandai "?".
+      const { match } = face;
+      vote(track.names, match ? `${match.sure ? "=" : "?"}${match.name}` : "", match?.score ?? 0.4);
+      const [winner] = best(track.names);
+      const name = winner.slice(1);
+      if (match && match.name === name) track.score = track.score && track.known === name ? mix(track.score, match.score, BLEND) : match.score;
+      if (!name) track.score = null;
+      track.known = name;
+      track.name = winner[0] === "=" ? name : null;
+      track.guess = winner[0] === "?" ? name : null;
     }
   }
 

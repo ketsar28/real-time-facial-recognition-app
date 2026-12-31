@@ -3,7 +3,7 @@ import { faceCard } from "./cards.js";
 import { $, askName, h, openDialog, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
 import { download, fetchSample, loadImage, pickFiles, preparePhoto } from "./files.js";
-import { ageShort, recognize, saveHint, toCsv } from "./format.js";
+import { ageShort, identity, recognize, saveHint, toCsv } from "./format.js";
 import { calm, ease, loop } from "./motion.js";
 import { addSample, onPeople, people } from "./people.js";
 
@@ -23,7 +23,7 @@ const marks = (photo) =>
   }));
 
 function nameFaces(photo) {
-  for (const face of photo.faces ?? []) face.name = recognize(face.embedding, people())?.name ?? null;
+  for (const face of photo.faces ?? []) Object.assign(face, identity(recognize(face.embedding, people())));
 }
 
 export async function addPhotos(files, { replace = null } = {}) {
@@ -185,11 +185,11 @@ function saveImage(photo) {
 }
 
 function saveCsv() {
-  const rows = [["foto", "wajah", "nama", "usia", "keyakinan_usia", "gender", "keyakinan_gender", "ekspresi", "keyakinan_ekspresi", "x", "y", "lebar", "tinggi"]];
+  const rows = [["foto", "wajah", "nama", "mungkin", "kemiripan", "usia", "keyakinan_usia", "gender", "keyakinan_gender", "ekspresi", "keyakinan_ekspresi", "x", "y", "lebar", "tinggi"]];
   for (const photo of photos)
     (photo.faces ?? []).forEach((f, i) =>
       rows.push([
-        photo.name, i + 1, f.name, f.age.label === "70+" ? "70 ke atas" : f.age.label.replace("-", " sampai "), f.age.confidence,
+        photo.name, i + 1, f.name, f.guess, f.score?.toFixed(3), f.age.label === "70+" ? "70 ke atas" : f.age.label.replace("-", " sampai "), f.age.confidence,
         f.gender.label, f.gender.confidence, f.emotion.label, f.emotion.confidence,
         ...["x", "y", "width", "height"].map((k) => Math.round(f.box[k])),
       ]),

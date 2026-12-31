@@ -62,7 +62,7 @@ test("satu bacaan yang meleset tidak mengubah usia, gender, dan nama", () => {
   const read = (label, gender, name) =>
     tracker.describe([{
       box: box(0), emotion: moods(0.9), age: { label, confidence: 0.6 }, gender: { label: gender, confidence: 0.9 },
-      embedding: [1], match: name ? { name, score: 0.6 } : null,
+      embedding: [1], match: name ? { name, score: 0.6, sure: true } : null,
     }], tracker.snapshot());
   for (let i = 0; i < 4; i++) read("30-39", "wanita", "Sari");
   read("50-59", "pria", null);

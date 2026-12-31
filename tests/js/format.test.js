@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { EMOTIONS, MATCH, MAYBE, MODEL, ageText, csvCell, genderText, noteText, recognize, saveHint, similarity, toCsv, topEmotions } from "../../web/js/format.js";
+import { EMOTIONS, MATCH, MAYBE, MODEL, ageText, csvCell, decimal, genderText, identity, noteText, recognize, saveHint, similarity, toCsv, topEmotions } from "../../web/js/format.js";
 
 test("batas dan daftar ekspresi sama dengan yang dipakai server", () => {
   const engine = readFileSync(new URL("../../app/engine.py", import.meta.url), "utf8");
@@ -24,9 +24,19 @@ test("pengenalan memilih yang paling mirip dan menolak yang di bawah batas", () 
   ];
   assert.equal(recognize([0.1, 1], people).name, "Budi");
   assert.equal(recognize([1, 0.05], people).name, "Sari");
+  assert.equal(recognize([1, 0.05], people).sure, true);
   assert.equal(recognize([-1, -1], people), null);
   assert.equal(recognize(null, people), null);
   assert.equal(recognize([1, 0], []), null);
+});
+
+test("kemiripan di zona ragu hanya menjadi dugaan", () => {
+  const people = [{ id: "1", name: "Sari", samples: [{ embedding: [1, 0] }] }];
+  const at = (score) => identity(recognize([score, Math.sqrt(1 - score * score)], people));
+  assert.deepEqual([at(0.6).name, at(0.6).guess], ["Sari", null]);
+  assert.deepEqual([at(0.4).name, at(0.4).guess], [null, "Sari"]);
+  assert.deepEqual(at(0.2), { name: null, guess: null, score: null });
+  assert.equal(decimal(0.4), "0,40");
 });
 
 test("contoh dari model lain dilewati, data lama tanpa penanda tetap dikenali", () => {

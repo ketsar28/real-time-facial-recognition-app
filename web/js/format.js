@@ -50,7 +50,8 @@ export function similarity(a, b) {
   return na && nb ? dot / Math.sqrt(na * nb) : 0;
 }
 
-// Cari orang tersimpan yang paling mirip. Di bawah MATCH dianggap tidak dikenal.
+// Cari orang tersimpan yang paling mirip. `sure` bernilai false bila kemiripannya belum cukup
+// untuk menyebut namanya dengan pasti. Di bawah MAYBE dianggap tidak dikenal.
 export function recognize(embedding, people) {
   if (!embedding) return null;
   let best = null;
@@ -61,8 +62,15 @@ export function recognize(embedding, people) {
       if (!best || score > best.score) best = { id: person.id, name: person.name, score };
     }
   }
-  return best && best.score >= MATCH ? best : null;
+  return best && best.score >= MAYBE ? { ...best, sure: best.score >= MATCH } : null;
 }
+
+/** Nama yang pasti, atau nama yang masih dugaan, beserta kemiripannya. */
+export const identity = (match) => ({
+  name: match?.sure ? match.name : null, guess: match && !match.sure ? match.name : null, score: match?.score ?? null,
+});
+
+export const decimal = (value) => value.toFixed(2).replace(".", ",");
 
 // Sel yang diawali =, +, - atau @ bisa dijalankan Excel sebagai rumus, jadi diberi petik.
 export function csvCell(value) {
