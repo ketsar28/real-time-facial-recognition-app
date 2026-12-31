@@ -1,12 +1,15 @@
 import { compare } from "./api.js";
 import { $, h, openDialog, toast } from "./dom.js";
-import { drawFaces, fitCanvas } from "./draw.js";
+import { drawFaces, drawSweep, fitCanvas } from "./draw.js";
 import { fetchSample, pickFiles, preparePhoto } from "./files.js";
 import { noteText } from "./format.js";
+import { calm, clamp, countUp, ease, loop } from "./motion.js";
 
 const slots = [null, null];
 const names = ["pertama", "kedua"];
 let turn = 0;
+let busy = 0; // saat pembacaan dimulai, 0 bila tidak sedang membaca
+let matched = 0; // saat hasilnya datang
 
 const RESULTS = {
   sama: ["Kemungkinan besar orang yang sama", "Ciri wajah di kedua foto mirip."],
@@ -62,24 +65,67 @@ function enlarge(index) {
   });
 }
 
-function paint(index) {
+function paint(index, now) {
   const photo = slots[index];
   const root = $(`#slot-${index}`);
   const image = $("img", root);
   const canvas = $("canvas", root);
-  if (!photo?.face || !image?.clientWidth) return;
+  if (!photo || !image?.clientWidth) return;
   canvas.style.width = `${image.clientWidth}px`;
   canvas.style.height = `${image.clientHeight}px`;
-  drawFaces(fitCanvas(canvas), [{ box: photo.face.box }], { scale: image.clientWidth / photo.width });
+  const ctx = fitCanvas(canvas);
+  if (photo.face)
+    drawFaces(ctx, [{ box: photo.face.box, points: photo.face.landmarks, lock: calm() ? 1 : ease((now - matched) / 450) }], {
+      scale: image.clientWidth / photo.width,
+    });
+  else if (busy && !calm()) drawSweep(ctx, image.clientWidth, image.clientHeight, ((now - busy) % 1200) / 1200);
 }
 
+/** Garis dari tiap titik wajah di foto pertama ke titik yang sama di foto kedua. */
+function link(now) {
+  const canvas = $("#cmp-links");
+  const ctx = fitCanvas(canvas);
+  if (!slots[0]?.face || !slots[1]?.face) return;
+  const frame = canvas.getBoundingClientRect();
+  const [from, to] = slots.map((photo, i) => {
+    const area = $(`#slot-${i} img`).getBoundingClientRect();
+    const scale = area.width / photo.width;
+    return photo.face.landmarks.map(([x, y]) => [area.left - frame.left + x * scale, area.top - frame.top + y * scale]);
+  });
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "#f7bd2c";
+  from.forEach(([x, y], i) => {
+    const t = calm() ? 1 : ease((now - matched - 350 - i * 90) / 700);
+    if (t <= 0) return;
+    const [endX, endY] = to[i];
+    const bend = (endX - x) * 0.4;
+    // Garis digambar sebagian dengan memotong lengkungnya di titik t.
+    const cut = (a, b) => a + (b - a) * t;
+    const p1 = [x + bend, y], p2 = [endX - bend, endY];
+    const a = [cut(x, p1[0]), cut(y, p1[1])], b = [cut(p1[0], p2[0]), cut(p1[1], p2[1])], c = [cut(p2[0], endX), cut(p2[1], endY)];
+    const d = [cut(a[0], b[0]), cut(a[1], b[1])], e = [cut(b[0], c[0]), cut(b[1], c[1])];
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(...a, ...d, cut(d[0], e[0]), cut(d[1], e[1]));
+    ctx.stroke();
+  });
+}
+
+const animate = loop((now) => {
+  if (!$(".versus").clientWidth) return false;
+  [0, 1].forEach((i) => paint(i, now));
+  link(now);
+  return !calm() && Boolean(busy || now - matched < 1600);
+});
+
 function render() {
+  animate();
   slots.forEach((photo, i) => {
     $(`#slot-${i}`).replaceChildren(
       ...(photo
         ? [
             h("button", { class: "stage stage-photo", type: "button", "aria-label": `Perbesar foto ${names[i]}`, onclick: () => enlarge(i) },
-              h("img", { src: photo.url, alt: photo.name, onload: () => paint(i) }), h("canvas", { "aria-hidden": "true" })),
+              h("img", { src: photo.url, alt: photo.name, onload: animate }), h("canvas", { "aria-hidden": "true" })),
             h("div", { class: "stage-bar" },
               h("button", { class: "btn", type: "button", onclick: () => pick(i) }, "Ganti"),
               h("button", { class: "btn", type: "button", onclick: () => clear(i) }, "Hapus")),
@@ -99,28 +145,39 @@ async function run() {
   const result = $("#cmp-result");
   result.replaceChildren();
   showProblem("");
+  busy = 0;
   if (!slots[0] || !slots[1]) return;
   result.replaceChildren(h("p", { class: "verdict" }, "Membandingkan kedua wajah"));
+  busy = performance.now();
+  animate();
   try {
     const data = await compare(slots[0].blob, slots[1].blob);
     if (mine !== turn) return;
-    [data.first, data.second].forEach((side, i) => {
-      slots[i].face = side.face;
-      paint(i);
-    });
+    [data.first, data.second].forEach((side, i) => (slots[i].face = side.face));
+    busy = 0;
+    matched = performance.now();
+    animate();
     const [heading, text] = RESULTS[data.verdict];
     const notes = [data.first, data.second].map((s, i) => s.face.notes.length && `Foto ${names[i]}: ${noteText(s.face.notes)}`).filter(Boolean);
     const score = Math.max(0, data.similarity);
+    const place = (value) => `${clamp(value * 100, 3, 97)}%`;
+    const marker = h("b", { css: { left: place(score) } });
     result.replaceChildren(
       h("div", { class: "verdict" },
         h("div", { class: "stack" }, h("h2", {}, heading), h("p", {}, [text, ...notes].join(" "))),
         h("div", {},
           h("div", { class: "scale" }, h("i"), h("i"), h("i"),
-            h("b", { css: { left: `${Math.min(97, Math.max(3, score * 100))}%` } }, score.toFixed(2).replace(".", ","))),
+            marker),
           h("div", { class: "scale-labels" }, h("span", {}, "0, tidak mirip"), h("span", {}, "1, identik")))),
     );
+    countUp(score, (value) => {
+      marker.style.left = place(value);
+      marker.textContent = value.toFixed(2).replace(".", ",");
+    }, 1200);
   } catch (e) {
     if (mine !== turn) return;
+    busy = 0;
+    animate();
     result.replaceChildren();
     showProblem(e.message);
   }
@@ -140,5 +197,5 @@ export function setup() {
       toast(error.message);
     }
   });
-  new ResizeObserver(() => [0, 1].forEach(paint)).observe($(".versus"));
+  new ResizeObserver(animate).observe($(".versus"));
 }

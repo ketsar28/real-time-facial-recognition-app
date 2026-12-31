@@ -1,9 +1,10 @@
 import { analyze } from "./api.js";
 import { faceCard } from "./cards.js";
 import { $, askName, h, openDialog, toast } from "./dom.js";
-import { drawFaces, faceThumb, fitCanvas } from "./draw.js";
+import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
 import { download, fetchSample, loadImage, pickFiles, preparePhoto } from "./files.js";
 import { ageShort, recognize, toCsv } from "./format.js";
+import { calm, ease, loop } from "./motion.js";
 import { addSample, onPeople, people } from "./people.js";
 
 const MAX_PHOTOS = 20;
@@ -60,6 +61,7 @@ async function read(photo) {
     photo.faces = result.faces.map((f) => ({ ...f, thumb: faceThumb(photo.image, f.box) }));
     photo.state = "selesai";
     nameFaces(photo);
+    photo.fresh = true;
   } catch (e) {
     photo.state = "gagal";
     photo.error = e.message;
@@ -75,18 +77,38 @@ function remove(photo) {
   render();
 }
 
-function paint() {
+// Sapuan berjalan selama foto dibaca, lalu bingkainya mengunci satu per satu.
+const STAGGER = 90;
+const LOCK = 420;
+let lockedAt = 0;
+let sweepAt = 0;
+const animate = loop((now) => {
+  paint(now);
+  if (!current || calm()) return false;
+  if (current.state === "antre" || current.state === "dibaca") return true;
+  return now - lockedAt < LOCK + STAGGER * (current.faces?.length ?? 0);
+});
+
+function paint(now = performance.now()) {
   if (!current || !image.clientWidth) return;
   overlay.style.width = `${image.clientWidth}px`;
   overlay.style.height = `${image.clientHeight}px`;
   const ctx = fitCanvas(overlay);
-  drawFaces(ctx, marks(current), {
+  const faces = marks(current).map((mark, i) => ({
+    ...mark, lock: calm() ? 1 : ease((now - lockedAt - i * STAGGER) / LOCK),
+  }));
+  drawFaces(ctx, faces, {
     scale: image.clientWidth / current.width, font: Math.max(12, Math.min(17, image.clientWidth / 56)),
   });
+  if (!calm() && (current.state === "antre" || current.state === "dibaca"))
+    drawSweep(ctx, image.clientWidth, image.clientHeight, ((now - sweepAt) % 1500) / 1500);
 }
 
 function render() {
   highlighted = null;
+  const fresh = Boolean(current?.fresh);
+  if (current) current.fresh = false;
+  if (fresh) lockedAt = performance.now();
   $("#photo-empty").hidden = Boolean(current);
   $("#photo-work").hidden = !current;
   if (!current) return;
@@ -110,6 +132,7 @@ function render() {
     ...(faces ?? []).map((face, i) =>
       faceCard(face, {
         number: i + 1,
+        enter: fresh ? i : undefined,
         onsave: () => save(face),
         onhover: (on) => {
           highlighted = on ? i : null;
@@ -128,7 +151,9 @@ function render() {
   if (photos.length < MAX_PHOTOS)
     strip.push(h("li", {}, h("button", { type: "button", class: "add", onclick: () => pickFiles(true, addPhotos) }, "Tambah foto")));
   $("#photo-strip").replaceChildren(...strip);
-  paint();
+  if (working && !sweepAt) sweepAt = performance.now();
+  if (!working) sweepAt = 0;
+  animate();
 }
 
 async function save(face) {
@@ -210,8 +235,8 @@ export function setup() {
   $("#photo-remove").addEventListener("click", () => remove(current));
   $("#photo-save").addEventListener("click", () => saveImage(current));
   $("#photo-csv").addEventListener("click", saveCsv);
-  image.addEventListener("load", paint);
-  new ResizeObserver(paint).observe(image);
+  image.addEventListener("load", animate);
+  new ResizeObserver(() => paint()).observe(image);
   onPeople(() => {
     photos.forEach(nameFaces);
     if (current) render();
