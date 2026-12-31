@@ -493,6 +493,12 @@ def test_nama_pemilik_ada_di_kaki_semua_halaman(page):
         expect(owner).to_have_text(f"© {time.localtime().tm_year} Ketsar Ali. Hak cipta dilindungi.")
 
 
+def test_tahun_hak_cipta_mengikuti_jam_pengunjung(page):
+    page.clock.set_fixed_time("2031-01-02T03:00:00Z")
+    page.reload()
+    expect(page.locator("#tahun")).to_have_text("2031")
+
+
 def test_tema_diingat(page):
     before = page.evaluate("document.documentElement.dataset.theme")
     page.click("#tema")

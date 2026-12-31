@@ -20,6 +20,7 @@ Tugas tiap berkas ada di [arsitektur.md](../arsitektur.md#tugas-tiap-berkas). Di
 - Tindakan yang tidak bisa dibatalkan harus lewat `confirmAction`.
 - Setiap halaman punya satu berkas dan satu fungsi `setup()` yang dipanggil `main.js`.
 - Permintaan ke server hanya lewat `api.js`.
+- Tahun hak cipta tidak pernah ditulis tetap. Tulisan `TAHUN` di `index.html` diisi server setiap halaman dibuka memakai waktu WIB, lalu `main.js` mengisinya lagi menurut jam pengunjung untuk salinan tanpa internet.
 
 ## Bentuk data tersimpan
 

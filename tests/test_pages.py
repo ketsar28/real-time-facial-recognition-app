@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import UTC, datetime
 
 import pytest
 
+from app import pages
 from app.config import ROOT, settings
 from app.pages import PAGES, render, render_all
 
@@ -24,7 +26,7 @@ def test_setiap_halaman_punya_keterangan_sendiri(client, path):
         html.count('<section class="view') == 5
         and len(re.findall(r'<section class="view[^>]*hidden>', html)) == 4
     )
-    assert 'content=""' not in html and "SITUS" not in html
+    assert 'content=""' not in html and "SITUS" not in html and "TAHUN" not in html
     assert ('content="noindex"' in html) is (not page.listed)
     assert client.head(path).status_code == 200
 
@@ -41,6 +43,25 @@ def test_data_terstruktur_bisa_dibaca():
     data = json.loads(re.search(r'<script type="application/ld\+json">(.+?)</script>', html, re.S)[1])
     assert data["url"] == "https://contoh.id/"
     assert data["author"]["name"] == "Ketsar Ali"
+
+
+@pytest.mark.parametrize(
+    ("moment", "year"),
+    [
+        (datetime(2027, 12, 31, 16, 59, tzinfo=UTC), 2027),
+        (datetime(2027, 12, 31, 17, 0, tzinfo=UTC), 2028),  # tengah malam di Indonesia
+        (datetime(2035, 6, 1, tzinfo=UTC), 2035),
+    ],
+)
+def test_tahun_hak_cipta_berganti_tanpa_menyalakan_ulang_server(client, monkeypatch, moment, year):
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return moment.astimezone(tz)
+
+    monkeypatch.setattr(pages, "datetime", Clock)
+    for path in PAGES:
+        assert f'© <span id="tahun">{year}</span>' in client.get(path).text
 
 
 def test_bagian_yang_hilang_dari_html_tidak_didiamkan():

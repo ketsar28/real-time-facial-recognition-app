@@ -343,7 +343,7 @@ async def unknown_api(rest: str) -> None:
 def add_page(path: str, html: str) -> None:
     @app.api_route(path, methods=["GET", "HEAD"], include_in_schema=False)
     async def page() -> HTMLResponse:
-        return HTMLResponse(html)
+        return HTMLResponse(pages.with_year(html))
 
 
 for page_path, page_html in pages.render_all(settings.web_dir, settings.site_url).items():

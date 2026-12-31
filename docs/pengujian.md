@@ -40,7 +40,7 @@ Test memakai model sungguhan, bukan tiruan, jadi `python -m app.models` harus su
 - Ringkasan sesi kamera, dan ganti kamera dengan dua webcam
 - Setiap halaman punya alamat, tombol kembali, dan tetap terbuka tanpa internet
 - Penggambaran beranda beristirahat saat bingkainya diam
-- Nama pemilik dan tahun berjalan tampil di kaki setiap halaman
+- Nama pemilik dan tahun berjalan tampil di kaki setiap halaman, dan tahunnya berganti sendiri tanpa menyalakan ulang server
 - Dua foto dibandingkan, dengan garis penghubung yang muncul lalu hilang saat fotonya dihapus
 - Wajah tersimpan tetap ada setelah halaman dimuat ulang, diganti namanya, dikenali di foto lain, dan dihapus
 - Semua halaman muat di enam ukuran layar, termasuk HP yang dimiringkan: tidak melebar ke samping, tombol cukup besar, dan tombol kamera terlihat tanpa menggulir

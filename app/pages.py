@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 from typing import NamedTuple
+
+WIB = timezone(timedelta(hours=7))
 
 
 class Page(NamedTuple):
@@ -84,6 +87,11 @@ def render(template: str, path: str, site: str) -> str:
 def render_all(web_dir: Path, site: str) -> dict[str, str]:
     template = (web_dir / "index.html").read_text(encoding="utf-8")
     return {path: render(template, path, site) for path in PAGES}
+
+
+def with_year(html: str) -> str:
+    """Isi tahun hak cipta saat halaman dibuka, karena server bisa menyala melewati pergantian tahun."""
+    return html.replace("TAHUN", str(datetime.now(WIB).year), 1)
 
 
 def sitemap(site: str) -> str:

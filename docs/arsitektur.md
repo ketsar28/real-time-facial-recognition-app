@@ -45,7 +45,7 @@ Masing-masing hanya punya satu permintaan pada satu waktu, jadi kecepatannya men
 | Berkas | Tugas |
 | --- | --- |
 | `app/main.py` | Alamat API, header keamanan, batas ukuran, dan pesan galat |
-| `app/pages.py` | Judul, keterangan, dan alamat tiap halaman, peta situs, dan `robots.txt` |
+| `app/pages.py` | Judul, keterangan, alamat, dan tahun hak cipta tiap halaman, peta situs, dan `robots.txt` |
 | `app/engine.py` | Mesin analisis dan batas pencocokan |
 | `app/models.py` | Daftar model, pengunduh, dan pemeriksaan checksum |
 | `app/imageio.py` | Membaca foto dengan aman |

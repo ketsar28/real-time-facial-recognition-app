@@ -136,6 +136,6 @@ if (!calm())
     }, { passive: true });
 for (const el of document.querySelectorAll("#photo-pick, #photo-sample")) whenNear(el);
 addEventListener("touchstart", () => {}, { passive: true }); // Safari baru menampilkan :active setelah ada ini
-$("#tahun").textContent = new Date().getFullYear();
+$("#tahun").textContent = new Date().getFullYear(); // salinan tanpa internet bisa berasal dari tahun lalu
 loadPeople().catch((e) => toast(e.message));
 navigator.serviceWorker?.register("/sw.js").catch(() => {}); // aplikasinya tetap jalan tanpa ini
