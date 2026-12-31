@@ -1,11 +1,13 @@
 import { analyze } from "./api.js";
 import { faceCard } from "./cards.js";
 import { $, askName, h, toast } from "./dom.js";
-import { drawFaces, faceThumb, fitCanvas } from "./draw.js";
+import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
 import { canvasBlob } from "./files.js";
 import { EMOTIONS, ageShort, percent, recognize } from "./format.js";
+import * as hero from "./hero.js";
+import { calm, clamp, ease, loop, transition } from "./motion.js";
 import { addSample, people } from "./people.js";
-import { SAMPLE } from "./sample.js";
+import * as story from "./story.js";
 import { EmotionLog, Tracker } from "./tracker.js";
 
 const SEND_WIDTH = 640;
@@ -14,16 +16,15 @@ const MIN_GAP = 70;
 
 const stage = $("#cam-stage");
 const video = $("#cam-video");
-const idle = $("#cam-idle");
 const overlay = $("#cam-overlay");
 const status = $("#cam-status");
 const problem = $("#cam-problem");
 const list = $("#cam-faces");
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 const tracker = new Tracker();
 const log = new EmotionLog(60);
 const opened = new Set();
+const moods = new Map(); // ekspresi yang terakhir tampil di kartu, supaya batangnya bergeser halus
 
 let stream = null;
 let session = 0; // naik setiap kamera dinyalakan atau dimatikan, supaya putaran lama berhenti
@@ -74,7 +75,9 @@ async function start() {
     video.srcObject = media;
     video.classList.toggle("mirror", (track.getSettings().facingMode ?? "user") !== "environment");
     await video.play();
-    setLive(true);
+    if (mine !== session) return;
+    scrollTo(0, 0);
+    transition(() => mine === session && setLive(true), "kamera");
     const cameras = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
     $("#cam-flip").hidden = cameras.length < 2;
     run(mine);
@@ -99,10 +102,16 @@ export function stop() {
 }
 
 function setLive(live) {
-  for (const id of ["#cam-video", "#cam-bar", "#cam-live", "#cam-timeline", "#cam-status"]) $(id).hidden = !live;
-  for (const id of ["#cam-idle", "#cam-intro"]) $(id).hidden = live;
+  for (const id of ["#cam-work", "#cam-video", "#cam-bar", "#cam-timeline", "#cam-status"]) $(id).hidden = !live;
+  for (const id of ["#cam-hero", "#cam-story", "#cam-end"]) $(id).hidden = live;
+  document.body.classList.toggle("live", live);
   tracker.reset();
   opened.clear();
+  born.clear();
+  moods.clear();
+  started = 0;
+  scenes();
+  paint();
   lastFull = speed = 0;
   if (live) log.reset();
   status.textContent = "Menghubungi server";
@@ -118,7 +127,10 @@ async function snap(mine, options) {
   canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
   const blob = await canvasBlob(canvas, 0.82);
   const { faces } = await analyze(blob, { ...options, signal: aborter.signal });
-  for (const face of faces) for (const key of Object.keys(face.box)) face.box[key] /= scale;
+  for (const face of faces) {
+    for (const key of Object.keys(face.box)) face.box[key] /= scale;
+    face.landmarks = face.landmarks.map(([x, y]) => [x / scale, y / scale]);
+  }
   return mine === session ? faces : null;
 }
 
@@ -184,12 +196,15 @@ function renderFaces() {
     ...tracks.map((track) =>
       faceCard(track, {
         number: track.id,
+        enter: moods.has(track.id) ? undefined : 0,
+        from: moods.get(track.id),
         open: opened.has(track.id),
         ontoggle: (open) => (open ? opened.add(track.id) : opened.delete(track.id)),
         onsave: () => save(track),
       }),
     ),
   );
+  for (const track of tracks) moods.set(track.id, track.emotion?.scores ?? null);
   // Kembalikan fokus keyboard ke tombol yang sama di kartu yang baru.
   const card = place && $(`[data-face="${place.face}"]`, list);
   if (card) ($(place.tag, card) ?? $("summary", card))?.focus({ preventScroll: true });
@@ -234,6 +249,7 @@ function renderTimeline() {
     const label = log.ticks[i - offset];
     tick.classList.toggle("on", Boolean(label));
     tick.style.backgroundColor = label ? EMOTIONS[label].color : "";
+    tick.classList.toggle("new", Boolean(label) && i === ticks.length - 1);
   });
   const summary = log.summary();
   $("#cam-summary").textContent = summary
@@ -241,54 +257,41 @@ function renderTimeline() {
     : "Mulai terisi begitu ada wajah.";
 }
 
-// Layar pembuka: penanda berpindah dari satu wajah ke wajah berikutnya di foto contoh.
-const tour = { index: 0, since: 0, box: null };
-function idleFaces(now, elapsed) {
-  const toBox = ([x, y, width, height]) => ({ x, y, width, height });
-  if (calm.matches) return SAMPLE.faces.map((f) => ({ box: toBox(f.box), title: "", emotion: f.emotion }));
-  if (!tour.since) tour.since = now;
-  if (now - tour.since > 1900) {
-    tour.since = now;
-    tour.index = (tour.index + 1) % SAMPLE.faces.length;
-  }
-  const face = SAMPLE.faces[tour.index];
-  const target = toBox(face.box);
-  tour.box ??= { ...target };
-  const k = 1 - Math.exp(-elapsed / 130);
-  for (const key of Object.keys(target)) tour.box[key] += (target[key] - tour.box[key]) * k;
-  return [{ box: tour.box, title: "", emotion: now - tour.since > 450 ? face.emotion : null }];
-}
-
 function trackTitle(track) {
   if (track.name) return track.name;
   return track.age ? `${track.id} · ${ageShort(track.age)}` : `${track.id}`;
 }
 
+const born = new Map(); // kapan tiap wajah pertama terlihat, untuk bingkai yang mengunci
+let started = 0;
 let lastPaint = 0;
-function paint(now) {
-  if (!visible) return;
+const paint = loop((now) => {
+  if (!visible || !stream) return false;
   const elapsed = Math.min(100, now - lastPaint);
   lastPaint = now;
-  const source = stream ? video : idle;
+  const { videoWidth, videoHeight } = video;
+  if (!videoWidth || !video.clientWidth) return;
   // Gambar bisa lebih kecil dari bingkainya, jadi kanvas mengikuti letak gambar sebenarnya.
-  const naturalWidth = stream ? video.videoWidth : idle.naturalWidth;
-  const naturalHeight = stream ? video.videoHeight : idle.naturalHeight;
-  if (naturalWidth && source.clientWidth) {
-    const scale = Math.min(source.clientWidth / naturalWidth, source.clientHeight / naturalHeight);
-    const width = naturalWidth * scale;
-    const height = naturalHeight * scale;
-    overlay.style.width = `${width}px`;
-    overlay.style.height = `${height}px`;
-    const ctx = fitCanvas(overlay);
-    const font = Math.max(12, Math.min(18, width / 52));
-    if (stream) {
-      tracker.animate(elapsed, performance.now());
-      const faces = tracker.visible().map((t) => ({ box: t.box, title: trackTitle(t), emotion: t.emotion?.label }));
-      drawFaces(ctx, faces, { scale, font, mirror: mirrored() ? naturalWidth : 0 });
-    } else drawFaces(ctx, idleFaces(now, elapsed), { scale, font });
-  }
-  requestAnimationFrame(paint);
-}
+  const scale = Math.min(video.clientWidth / videoWidth, video.clientHeight / videoHeight);
+  const width = videoWidth * scale;
+  const height = videoHeight * scale;
+  overlay.style.width = `${width}px`;
+  overlay.style.height = `${height}px`;
+  const ctx = fitCanvas(overlay);
+  tracker.animate(elapsed, performance.now());
+  const faces = tracker.visible().map((track) => {
+    if (!born.has(track.id)) born.set(track.id, now);
+    const { box, points } = track;
+    return {
+      box, title: trackTitle(track), emotion: track.emotion?.label,
+      lock: calm() ? 1 : ease((now - born.get(track.id)) / 420),
+      points: points?.map(([x, y]) => [box.x + x * box.width, box.y + y * box.height]),
+    };
+  });
+  drawFaces(ctx, faces, { scale, font: clamp(width / 52, 12, 18), mirror: mirrored() ? videoWidth : 0 });
+  started ||= now;
+  if (!calm() && now - started < 1300) drawSweep(ctx, width, height, (now - started) / 1300);
+});
 
 async function shoot() {
   const canvas = document.createElement("canvas");
@@ -299,12 +302,24 @@ async function shoot() {
   onShot(new File([await canvasBlob(canvas, 0.94)], `kamera-${time}.jpg`, { type: "image/jpeg" }));
 }
 
+/** Adegan beranda hanya bergerak selama beranda terlihat dan kamera mati. */
+function scenes() {
+  hero.play(visible && !stream);
+  story.play(visible && !stream);
+}
+
 export function setup({ shot }) {
   onShot = shot;
+  hero.setup();
+  story.setup();
+  $("#cam-start-end").addEventListener("click", () => {
+    scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+    start();
+  });
   list.addEventListener("pointerdown", () => (pressing = true));
   for (const type of ["pointerup", "pointercancel"]) addEventListener(type, () => setTimeout(() => (pressing = false)));
   $("#cam-start").addEventListener("click", start);
-  $("#cam-stop").addEventListener("click", stop);
+  $("#cam-stop").addEventListener("click", () => transition(stop, "kamera"));
   $("#cam-shot").addEventListener("click", () => shoot().catch((e) => toast(e.message)));
   $("#cam-flip").addEventListener("click", () => {
     facing = facing === "user" ? "environment" : "user";
@@ -320,11 +335,12 @@ export function show() {
   if (visible) return;
   visible = true;
   lastPaint = performance.now();
-  requestAnimationFrame(paint);
+  scenes();
 }
 
 export function hide() {
   visible = false;
+  scenes();
   if (stream) stop();
   else session++;
 }
