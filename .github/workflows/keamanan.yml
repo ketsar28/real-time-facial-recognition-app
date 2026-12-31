@@ -1,0 +1,25 @@
+name: Keamanan
+
+# Celah baru bisa ditemukan di paket yang tidak pernah diubah, jadi diperiksa juga setiap Senin.
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  push:
+    paths: ["requirements*.txt", ".github/workflows/keamanan.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pip-audit==2.10.1
+      # Pengecualian dan alasannya dicatat di docs/keamanan.md
+      - run: pip-audit -r requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9 --ignore-vuln CVE-2026-137940

@@ -58,5 +58,31 @@ jobs:
             | python3 -c "import json, sys; n = len(json.load(sys.stdin)['faces']); print(n, 'wajah'); assert n == 7"
           docker stats --no-stream --format "Memori: {{.MemUsage}}"
           docker images --format "Ukuran: {{.Repository}} {{.Size}}"
+      # Berkas kecil bisa berisi foto yang sangat besar. Dengan batas memori yang sama seperti
+      # di server, aplikasi harus tetap hidup saat beberapa foto seperti itu datang bersamaan.
+      - name: Kiriman foto besar yang bersamaan
+        run: |
+          ID=$(docker compose ps -q wajah)
+          docker update --memory 768m --memory-swap 768m "$ID"
+          docker exec -i "$ID" python - > besar.png <<'PY'
+          import sys
+          from PIL import Image
+          image = Image.new("RGBA", (5700, 4300), "gray")
+          face = Image.open("web/img/contoh-a.jpg").convert("RGB")
+          image.paste(face.resize((3000, 3000 * face.height // face.width)), (100, 100))
+          image.save(sys.stdout.buffer, "PNG", compress_level=9)
+          PY
+          ls -l besar.png
+          for i in 1 2 3 4; do
+            curl -s -o /dev/null -w "%{http_code}\n" -F first=@besar.png -F second=@besar.png http://localhost:8000/api/compare >> kode.txt &
+          done
+          while [ "$(wc -l < kode.txt 2>/dev/null || echo 0)" -lt 4 ]; do
+            docker stats --no-stream --format "{{.MemUsage}}" "$ID"
+          done
+          cat kode.txt
+          ! grep -vE "^(200|503)$" kode.txt
+          grep -q 200 kode.txt
+          curl -fsS http://localhost:8000/api/health
+          test "$(docker inspect -f '{{.RestartCount}} {{.State.OOMKilled}}' "$ID")" = "0 false"
       - if: failure()
         run: docker compose logs
