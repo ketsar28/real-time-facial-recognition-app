@@ -77,6 +77,8 @@ Berkas di `web/` langsung dibaca browser. Tidak ada React, Tailwind, npm, maupun
 
 Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (lisensi OFL) disimpan di `web/fonts/`, berukuran 35 KB. Seluruh HTML, CSS, dan JavaScript berukuran sekitar 150 KB sebelum dikompresi. Gambar tampilan memakai WebP. Foto contoh utuh baru diunduh saat dipilih, dan galerinya memakai versi kecil. Berkas JPG di `web/img/` hanya dipakai saat foto contoh lama dianalisis dan untuk pratinjau tautan.
 
+**Dokumentasi API:** [Swagger UI](https://github.com/swagger-api/swagger-ui) 5.36.0 (Apache-2.0) dari jsDelivr, hanya di `/api/docs`. Versi dan sidik berkasnya dikunci di `app/main.py`.
+
 **Mesin pencari:** judul, keterangan, `canonical`, Open Graph, peta situs, dan data terstruktur [schema.org](https://schema.org/WebApplication). Semuanya diatur di `app/pages.py` dan `web/index.html`.
 
 **Browser:** dari kemampuan yang dipakai, perkiraan versi paling lama adalah Chrome 108, Safari 16, dan Firefox 112. Yang benar-benar diuji baru Chrome. Browser tanpa View Transitions tetap bisa dipakai, hanya peralihannya langsung.
@@ -100,6 +102,7 @@ Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (lisensi OF
 | [HTTPX](https://www.python-httpx.org) | 0.29.0 | Dipakai FastAPI untuk memanggil API di dalam test |
 | [Playwright](https://playwright.dev/python) | 1.66.1 | Test antarmuka di Google Chrome dengan kamera tiruan |
 | [Ruff](https://docs.astral.sh/ruff) | 0.17.8 | Gaya kode dan pemeriksaan keamanan dasar |
+| [pip-audit](https://github.com/pypa/pip-audit) | 2.10.1 | Mencari celah keamanan yang sudah diketahui di paket Python |
 | Test runner Node.js | Node.js 22 | Test JavaScript, tanpa paket npm |
 
 ## Rilis dan server

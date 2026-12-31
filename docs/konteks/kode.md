@@ -15,7 +15,7 @@ Tugas tiap berkas ada di [arsitektur.md](../arsitektur.md#tugas-tiap-berkas). Di
 
 - Tidak ada framework dan tidak ada langkah build. Berkas di `web/` langsung dipakai browser.
 - Elemen dibuat dengan `h()` dari `dom.js`. Jangan memakai `innerHTML`.
-- `Content-Security-Policy` melarang gaya dan skrip yang ditulis langsung di HTML. Gaya dinamis dipasang lewat `css: { ... }` di `h()`. Skrip, font, dan gambar dari situs lain juga ditolak.
+- `Content-Security-Policy` melarang gaya dan skrip yang ditulis langsung di HTML. Gaya dinamis dipasang lewat `css: { ... }` di `h()`. Skrip, font, dan gambar dari situs lain juga ditolak, kecuali tampilan `/api/docs` yang versi dan isinya dikunci.
 - Dialog memakai `openDialog`, `askName`, dan `confirmAction`. Pesan singkat memakai `toast`.
 - Tindakan yang tidak bisa dibatalkan harus lewat `confirmAction`.
 - Setiap halaman punya satu berkas dan satu fungsi `setup()` yang dipanggil `main.js`.
@@ -52,7 +52,7 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | Isi gambar di `web/img/` | Nama berkasnya, karena browser menyimpannya 30 hari |
 | Model pencocokan | `MODEL` di `format.js` |
 | Domain | `SITE_URL`, lihat [PANDUAN bagian 4](../PANDUAN.md#4-pengaturan) |
-| `infra/compose.yaml` | Salin ke server, karena rilis tidak mengirimnya otomatis |
+| `infra/compose.yaml` atau `infra/nginx.contoh.conf` | Salin ke server, karena rilis tidak mengirimnya otomatis |
 
 ## Jebakan yang pernah terjadi
 
@@ -63,6 +63,7 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | 7 orang terhitung 13 di kamera | Wajah bergerak dianggap orang baru | Pelacak memperkirakan gerakan |
 | Klik "Simpan nama" hilang | Kartu dibuat ulang saat tombol sedang ditekan | Pembaruan ditunda selama tombol ditekan, dan fokus keyboard dikembalikan |
 | Bingkai tertinggal di server | `WORK_CONCURRENCY` bernilai 1 | Diisi 2 |
+| Foto PNG 150 KB menghabiskan memori server | Isinya 40 megapiksel, dan disalin beberapa kali saat dibuka | Resolusi dibatasi, warna diubah per potongan, dan foto besar dibuka satu per satu |
 | Kamera tidak menyala di HP lewat alamat IP | Browser hanya mengizinkan `https` dan `localhost` | Dicoba di versi yang sudah dideploy |
 | Teks tombol mengecil | Penulisan singkat `font` di CSS tidak sah | `font-family`, `font-size`, dan lainnya ditulis terpisah |
 | Tes atau `localhost` membuka aplikasi lain | Port yang sama dipakai program lain di IPv6 | Buka lewat `127.0.0.1` |

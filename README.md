@@ -119,6 +119,7 @@ docs/           dokumentasi
 | [Arsitektur](docs/arsitektur.md) | Alur data, tugas tiap berkas, dan alasan di balik keputusan |
 | [API](docs/api.md) | Semua alamat, parameter, jawaban, dan galat |
 | [Foto contoh](docs/foto-contoh.md) | Asal setiap foto contoh, dan cara menambahnya |
+| [Keamanan](docs/keamanan.md) | Yang dilindungi, penjagaannya, pemeriksaan otomatis, dan batasnya |
 | [Pengujian](docs/pengujian.md) | Apa yang diuji, cara menjalankannya, dan apa yang belum |
 | [Konteks proyek](docs/konteks/README.md) | Aturan, pengetahuan dasar, resep kerja, dan rencana fitur untuk yang melanjutkan proyek ini |
 

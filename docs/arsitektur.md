@@ -109,8 +109,6 @@ Skor kecepatannya diukur di laptop yang sedang sibuk, jadi lebih rendah dari kea
 
 ## Keamanan
 
-- Jenis dan resolusi foto diperiksa dari isinya, bukan dari nama berkas.
-- `Content-Security-Policy` hanya mengizinkan skrip, gaya, dan font dari situs sendiri. Pengecualian hanya untuk `/api/docs`.
-- Nama yang diketik pengguna dipasang sebagai teks, tidak pernah sebagai HTML, dan isi CSV diamankan dari rumus Excel.
-- Galat tak terduga dicatat di server. Pengguna hanya menerima pesan umum.
-- API tidak memakai login. Antrean mencegah server kelebihan beban, dan contoh pengaturan nginx di `infra/` membatasi jumlah permintaan per alamat IP. Aplikasinya sendiri tidak punya pembatas per orang, jadi pasang pembatas serupa bila memakai hosting lain.
+Foto diperiksa jenis dan resolusinya sebelum dibuka, halaman hanya menjalankan skrip milik sendiri, dan container berjalan tanpa hak istimewa. API tidak memakai login. Pembatas per alamat IP ada di nginx, bukan di aplikasi, jadi pasang pembatas serupa bila memakai hosting lain.
+
+Rincian, batas, dan pemeriksaan otomatisnya ada di [keamanan.md](keamanan.md).

@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Unit | `tests/test_engine.py`, `test_imageio.py`, `test_models.py`, `test_capacity.py` | Perhitungan, pembacaan foto, unduhan model, antrean, dan hasil model pada foto contoh |
 | API | `tests/test_api.py` | Setiap alamat, isi jawaban, batas ukuran, semua kode galat, dan header keamanan |
+| Keamanan | `tests/test_security.py` | Batas kiriman serentak, header, berkas di luar folder web, dan sidik berkas luar |
 | Halaman | `tests/test_pages.py` | Judul dan keterangan tiap alamat, peta situs, data terstruktur, dan ikon |
 | JavaScript | `tests/js/` | Pelacakan wajah, pencocokan nama, label, CSV, cadangan, kelengkapan daftar berkas, dan foto contoh |
 | Antarmuka | `tests/browser/` | Alur pengguna di Google Chrome dengan kamera tiruan |
@@ -46,7 +47,9 @@ Test memakai model sungguhan, bukan tiruan, jadi `python -m app.models` harus su
 
 ## Pemeriksaan otomatis
 
-`.github/workflows/periksa.yml` berjalan setiap push: gaya kode, semua test di atas, lalu build image Docker dan mencoba container-nya dengan foto contoh.
+`.github/workflows/periksa.yml` berjalan setiap push: gaya kode, semua test di atas, lalu build image Docker dan mencoba container-nya dengan foto contoh dan dengan empat kiriman foto 24 megapiksel yang bersamaan.
+
+`.github/workflows/keamanan.yml` memeriksa celah keamanan paket setiap Senin, dan setiap kali daftar paket berubah. Lihat [keamanan.md](keamanan.md).
 
 ## Yang belum diuji
 

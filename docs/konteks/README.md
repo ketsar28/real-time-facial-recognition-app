@@ -34,6 +34,7 @@ Kenali Wajah adalah aplikasi web yang membaca wajah dari kamera atau foto: letak
 | [Teknologi](../teknologi.md) | Semua paket, model, dan layanan yang dipakai, beserta versi, lisensi, dan alasannya |
 | [Arsitektur](../arsitektur.md) | Alur data, tugas tiap berkas, dan alasan keputusan |
 | [API](../api.md) | Alamat, isian, jawaban, dan galat |
+| [Keamanan](../keamanan.md) | Penjagaan, batas, dan pemeriksaan otomatisnya |
 | [Pengujian](../pengujian.md) | Cakupan test dan cara menjalankannya |
 
 ## Menjaga folder ini tetap benar
