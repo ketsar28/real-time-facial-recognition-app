@@ -9,7 +9,7 @@ Diperbarui 31 Desember 2026.
 | Versi | 2.2.0 |
 | Cabang | Hanya `main` |
 | Alamat | <https://visage.ketsarali.my.id>, berjalan di VPS |
-| Test | 116 test Python dan 30 test JavaScript, dijalankan GitHub setiap push |
+| Test | 123 test Python dan 33 test JavaScript, dijalankan GitHub setiap push |
 
 ## Yang sudah jadi
 
@@ -17,6 +17,7 @@ Diperbarui 31 Desember 2026.
 - Foto sampai 20 sekaligus, dengan unduhan gambar dan CSV.
 - Menyamarkan wajah sebelum foto dibagikan, dan menyaring foto menurut orang.
 - Membandingkan dua foto, dengan pilihan wajah untuk foto kelompok.
+- Foto contoh yang beragam: 16 wajah, 5 foto bersama, dan 9 pasangan untuk dibandingkan, dengan pilihan acak.
 - Nama yang belum pasti ditulis sebagai dugaan, beserta nilai kemiripannya.
 - Ringkasan sesi kamera dengan unduhan CSV.
 - Wajah tersimpan di browser, sampai lima contoh per orang, dengan cadangan dan pemulihan.

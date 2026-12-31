@@ -75,7 +75,7 @@ Berkas di `web/` langsung dibaca browser. Tidak ada React, Tailwind, npm, maupun
 | Service Worker, Web App Manifest | Dipasang di layar utama, dan terbuka tanpa internet | `sw.js`, `manifest.json` |
 | `navigator.storage.persist` | Meminta browser tidak menghapus wajah tersimpan | `people.js` |
 
-Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (lisensi OFL) disimpan di `web/fonts/`, berukuran 35 KB. Seluruh HTML, CSS, dan JavaScript berukuran sekitar 150 KB sebelum dikompresi. Gambar tampilan memakai WebP. Berkas JPG di `web/img/` hanya dipakai saat foto contoh dianalisis dan untuk pratinjau tautan.
+Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (lisensi OFL) disimpan di `web/fonts/`, berukuran 35 KB. Seluruh HTML, CSS, dan JavaScript berukuran sekitar 150 KB sebelum dikompresi. Gambar tampilan memakai WebP. Foto contoh utuh baru diunduh saat dipilih, dan galerinya memakai versi kecil. Berkas JPG di `web/img/` hanya dipakai saat foto contoh lama dianalisis dan untuk pratinjau tautan.
 
 **Mesin pencari:** judul, keterangan, `canonical`, Open Graph, peta situs, dan data terstruktur [schema.org](https://schema.org/WebApplication). Semuanya diatur di `app/pages.py` dan `web/index.html`.
 

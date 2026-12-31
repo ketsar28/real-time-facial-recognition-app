@@ -57,6 +57,7 @@ Masing-masing hanya punya satu permintaan pada satu waktu, jadi kecepatannya men
 | `web/js/motion.js` | Gerakan bersama: peralihan halaman, angka berjalan, dan muncul saat digulir |
 | `web/js/hero.js`, `story.js` | Pembuka beranda dan adegan gulir perjalanan satu wajah |
 | `web/js/sample.js` | Hasil analisis foto contoh untuk beranda, supaya server tidak dipanggil |
+| `web/js/gallery.js` | Daftar foto contoh, pasangan contoh, dan galerinya |
 | `web/js/tracker.js` | Pelacakan wajah dan riwayat ekspresi |
 | `web/js/people.js`, `backup.js` | Penyimpanan wajah di IndexedDB, serta cadangan dan pemulihannya |
 | `web/js/blur.js` | Menyamarkan wajah sebelum foto dibagikan |

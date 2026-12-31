@@ -46,6 +46,7 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | `VERSION` di `app/main.py` | Tanda git `vX.Y.Z` saat merilis |
 | Alamat API baru yang menerima lebih dari satu foto | Batas ukuran di kelas `BodyLimit` dan `client_max_body_size` di nginx |
 | Foto contoh `a` atau `b`, atau model pencocokan | Angka di `web/js/sample.js` dan tulisan 0,71 di beranda |
+| Foto contoh di `web/img/contoh/` | `web/js/gallery.js` dan [foto-contoh.md](../foto-contoh.md). Test gagal kalau ada berkas yang kurang atau menganggur |
 | Halaman baru | `PAGES` di `app/pages.py`, `TITLES` di `main.js`, menu di `index.html`, daftar di `sw.js`, dan test lebar halaman |
 | Berkas JavaScript baru | `modulepreload` di `index.html` dan daftar di `sw.js`. Test akan gagal kalau terlewat |
 | Isi gambar di `web/img/` | Nama berkasnya, karena browser menyimpannya 30 hari |

@@ -31,8 +31,8 @@ Lebih suka Docker? Cukup `docker compose up --build`.
 | Halaman | Isi |
 | --- | --- |
 | **Kamera** | Pelacakan banyak wajah sekaligus, usia, gender, ekspresi, dan nama. Ada grafik ekspresi 60 detik terakhir, ambil foto, ganti kamera, dan layar penuh. Setelah kamera dimatikan, ringkasan sesinya bisa dilihat dan diunduh |
-| **Foto** | Sampai 20 foto sekaligus. Pilih, seret ke mana saja, atau tempel dengan Ctrl + V. Foto bisa diperbesar, diganti, dan dihapus. Hasilnya bisa diunduh sebagai gambar atau CSV. **Samarkan wajah** menutup wajah yang dipilih sebelum fotonya dibagikan, dan saringan menampilkan foto yang memuat satu orang saja |
-| **Bandingkan** | Memeriksa apakah dua foto menampilkan orang yang sama, lengkap dengan nilai kemiripannya. Untuk foto kelompok, wajahnya bisa dipilih |
+| **Foto** | Sampai 20 foto sekaligus. Pilih, seret ke mana saja, atau tempel dengan Ctrl + V. Foto bisa diperbesar, diganti, dan dihapus. Hasilnya bisa diunduh sebagai gambar atau CSV. **Samarkan wajah** menutup wajah yang dipilih sebelum fotonya dibagikan, dan saringan menampilkan foto yang memuat satu orang saja. Ada 21 foto contoh: 16 wajah laki-laki dan perempuan, serta 5 foto bersama |
+| **Bandingkan** | Memeriksa apakah dua foto menampilkan orang yang sama, lengkap dengan nilai kemiripannya. Untuk foto kelompok, wajahnya bisa dipilih. Ada sembilan pasangan contoh, termasuk saudara kembar dan orang yang sama dengan jarak 23 tahun |
 | **Tersimpan** | Daftar orang yang dikenali. Satu orang bisa punya sampai lima contoh wajah. Datanya hanya ada di browser, dan bisa dicadangkan lalu dipulihkan di perangkat lain |
 | **Tentang** | Cara kerja, batas akurasi, privasi, dan pertanyaan yang sering muncul |
 
@@ -118,6 +118,7 @@ docs/           dokumentasi
 | [Teknologi](docs/teknologi.md) | Semua yang dipakai, beserta versi, lisensi, dan alasannya |
 | [Arsitektur](docs/arsitektur.md) | Alur data, tugas tiap berkas, dan alasan di balik keputusan |
 | [API](docs/api.md) | Semua alamat, parameter, jawaban, dan galat |
+| [Foto contoh](docs/foto-contoh.md) | Asal setiap foto contoh, dan cara menambahnya |
 | [Pengujian](docs/pengujian.md) | Apa yang diuji, cara menjalankannya, dan apa yang belum |
 | [Konteks proyek](docs/konteks/README.md) | Aturan, pengetahuan dasar, resep kerja, dan rencana fitur untuk yang melanjutkan proyek ini |
 

@@ -5,7 +5,7 @@
 | Unit | `tests/test_engine.py`, `test_imageio.py`, `test_models.py`, `test_capacity.py` | Perhitungan, pembacaan foto, unduhan model, antrean, dan hasil model pada foto contoh |
 | API | `tests/test_api.py` | Setiap alamat, isi jawaban, batas ukuran, semua kode galat, dan header keamanan |
 | Halaman | `tests/test_pages.py` | Judul dan keterangan tiap alamat, peta situs, data terstruktur, dan ikon |
-| JavaScript | `tests/js/` | Pelacakan wajah, pencocokan nama, label, CSV, cadangan, dan kelengkapan daftar berkas |
+| JavaScript | `tests/js/` | Pelacakan wajah, pencocokan nama, label, CSV, cadangan, kelengkapan daftar berkas, dan foto contoh |
 | Antarmuka | `tests/browser/` | Alur pengguna di Google Chrome dengan kamera tiruan |
 
 ## Menjalankan
@@ -28,6 +28,7 @@ Test memakai model sungguhan, bukan tiruan, jadi `python -m app.models` harus su
 - Beranda bergerak antar wajah, dan adegan gulirnya menjelaskan langkah yang benar
 - Dengan pengaturan "kurangi gerakan", tidak ada animasi dan semua isi langsung terbaca
 - Foto dipilih, diseret, dan ditempel, lalu diperbesar, diganti, dihapus, dan diunduh
+- Foto contoh dipilih dari galeri, ditambahkan saat halaman sudah berisi foto, dan diacak
 - Berkas rusak dan foto tanpa wajah
 - Wajah yang disamarkan tidak lagi ditemukan saat foto unduhannya dianalisis ulang
 - Cadangan dipulihkan setelah data dihapus, dan berkas rusak ditolak
