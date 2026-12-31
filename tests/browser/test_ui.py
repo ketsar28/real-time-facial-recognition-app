@@ -102,8 +102,16 @@ PAINTED = """(selector) => {
 }"""
 
 
+def wait_painted(page, selector, wanted=True):
+    """Tunggu sampai kanvas berisi gambar, atau kosong bila `wanted` False."""
+    deadline = time.monotonic() + 15
+    while page.evaluate(PAINTED, selector) is not wanted:
+        assert time.monotonic() < deadline, f"{selector} tidak sesuai harapan"
+        page.wait_for_timeout(100)
+
+
 def test_beranda_bergerak_dari_wajah_ke_wajah(page):
-    page.wait_for_function(f"({PAINTED})('#hero-overlay')")
+    wait_painted(page, "#hero-overlay")
     first = page.evaluate("document.querySelector('#cam-idle').style.transform")
     page.mouse.move(1150, 260)
     page.wait_for_timeout(900)
@@ -120,7 +128,7 @@ def test_adegan_gulir_menjelaskan_langkah_satu_per_satu(page):
         page.evaluate(go, part)
         expect(shown).to_have_count(1)
         expect(shown).to_contain_text(title)
-    page.wait_for_function(f"({PAINTED})('#story-canvas')")
+    wait_painted(page, "#story-canvas")
     page.locator("#cam-start-end").click()
     expect(page.locator("#cam-stage")).to_be_visible()
     expect(page.locator("#cam-story")).to_be_hidden()
@@ -215,11 +223,11 @@ def test_bandingkan_dua_foto(page):
     page.goto("/#bandingkan")
     page.click('[data-pair="contoh-a,contoh-b"]')
     expect(page.locator("#cmp-result h2")).to_have_text("Kemungkinan besar orang yang sama", timeout=15_000)
-    page.wait_for_function(f"({PAINTED})('#cmp-links')")
+    wait_painted(page, "#cmp-links")
     expect(page.locator(".scale b")).to_have_text("0,71")
     page.locator("#slot-1").get_by_role("button", name="Hapus").click()
     expect(page.locator("#cmp-result h2")).to_have_count(0)
-    page.wait_for_function(f"!({PAINTED})('#cmp-links')")
+    wait_painted(page, "#cmp-links", wanted=False)
     page.evaluate(SEND, ["paste", "contoh-c"])
     expect(page.locator("#cmp-result h2")).not_to_have_text(
         "Kemungkinan besar orang yang sama", timeout=15_000
