@@ -31,13 +31,14 @@ Kenali Wajah adalah aplikasi web yang membaca wajah dari kamera atau foto: letak
 | --- | --- |
 | [README utama](../../README.md) | Daftar fitur dan teknologi |
 | [Panduan lengkap](../PANDUAN.md) | Memasang, menjalankan, pengaturan, merilis, membatalkan rilis |
+| [Teknologi](../teknologi.md) | Semua paket, model, dan layanan yang dipakai, beserta versi, lisensi, dan alasannya |
 | [Arsitektur](../arsitektur.md) | Alur data, tugas tiap berkas, dan alasan keputusan |
 | [API](../api.md) | Alamat, isian, jawaban, dan galat |
 | [Pengujian](../pengujian.md) | Cakupan test dan cara menjalankannya |
 
 ## Menjaga folder ini tetap benar
 
-- Perbarui `status.md` setiap selesai satu pekerjaan.
+- Perbarui `status.md` setiap selesai satu pekerjaan, dan `docs/teknologi.md` setiap ada paket, model, atau layanan yang berubah.
 - Fitur yang sudah jadi dipindahkan dari `fitur-berikutnya.md` ke `status.md`.
 - Aturan baru dari pemilik ditulis di `aturan.md`, jebakan baru di `kode.md`.
 - Jangan menyalin isi dokumen lain ke sini. Cukup beri tautannya.

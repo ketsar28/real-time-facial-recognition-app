@@ -55,7 +55,9 @@ Tampilan menyesuaikan HP, tablet, dan laptop, punya tema terang dan gelap, dan b
 | Antarmuka | HTML, CSS, dan JavaScript tanpa framework dan tanpa proses build |
 | Penyimpanan wajah | IndexedDB di browser pengguna |
 | Test | pytest, Playwright, test runner bawaan Node.js |
-| Rilis | Docker, GitHub Actions |
+| Rilis | Docker, GitHub Actions, nginx |
+
+Versi, lisensi, dan alasan pemakaian semuanya ada di [docs/teknologi.md](docs/teknologi.md).
 
 Model yang dipakai:
 
@@ -109,6 +111,7 @@ docs/           dokumentasi
 | Dokumen | Isi |
 | --- | --- |
 | [Panduan lengkap](docs/PANDUAN.md) | Menjalankan, pengaturan, Docker, deploy, membatalkan rilis, dan mengatasi masalah |
+| [Teknologi](docs/teknologi.md) | Semua yang dipakai, beserta versi, lisensi, dan alasannya |
 | [Arsitektur](docs/arsitektur.md) | Alur data, tugas tiap berkas, dan alasan di balik keputusan |
 | [API](docs/api.md) | Semua alamat, parameter, jawaban, dan galat |
 | [Pengujian](docs/pengujian.md) | Apa yang diuji, cara menjalankannya, dan apa yang belum |

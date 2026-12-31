@@ -15,14 +15,14 @@
 - Bahasa Indonesia yang wajar, singkat, dan mudah dipahami. Istilah teknis hanya di dokumentasi.
 - Ikon dipakai sesedikit mungkin. Tombol memakai kata.
 - Setiap tempat unggah bisa diklik, diseret ke mana saja di halaman, dan ditempel dengan Ctrl + V. Foto yang sudah masuk bisa diperbesar, diganti, dan dihapus.
-- Rapi pada lebar 320 piksel ke atas, terang maupun gelap. Rinciannya di [tampilan.md](tampilan.md).
+- Semua halaman rapi dari lebar 320 piksel sampai layar besar, termasuk HP yang dimiringkan, terang maupun gelap. Rinciannya di [tampilan.md](tampilan.md).
 
 ## Git
 
 - Satu commit untuk satu hal, dengan pesan berbahasa Indonesia yang menjelaskan perubahannya, misalnya "Tambah cadangan wajah tersimpan".
 - Penulis commit adalah pemilik repo. Jangan menambahkan baris penulis bersama atau tanda "dibuat dengan".
 - Nama asisten coding dan penyedianya tidak boleh muncul di kode, komentar, nama berkas, nama folder, dokumen, maupun commit. Jangan membuat berkas instruksi khusus satu alat. Semua konteks cukup di folder ini.
-- Perbarui README dan dokumen terkait bersama perubahannya.
+- **Dokumen selalu diperbarui bersama perubahannya**, dalam pekerjaan yang sama. Pekerjaan belum selesai bila dokumennya belum sesuai. Teknologi yang ditambah, diganti, atau dihapus dicatat di [teknologi.md](../teknologi.md).
 - Push ke `main` hanya menjalankan pemeriksaan otomatis. Aplikasi baru berganti versi setelah ada tanda `vX.Y.Z` dan server mengunduhnya.
 
 ## Cara bekerja dengan pemilik
@@ -37,5 +37,5 @@
 ## Paket dan model
 
 - Tambah paket hanya bila benar-benar perlu, dan kunci versinya di `requirements.txt`.
-- Paket dan model harus berlisensi terbuka. Tulis lisensinya di README.
+- Paket dan model harus berlisensi terbuka. Tulis versi dan lisensinya di [teknologi.md](../teknologi.md).
 - Model diunduh dari alamat yang terkunci ke satu commit atau rilis, dan checksum-nya dicatat di `app/models.py`.
