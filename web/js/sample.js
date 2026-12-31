@@ -20,7 +20,7 @@ export const GROUP = {
 
 // Dua foto orang yang sama, berjarak 19 tahun. code adalah 128 angka sidik wajahnya, dikali 100.
 export const FIRST = {
-  src: "/img/contoh-a.jpg",
+  src: "/img/contoh-a.webp",
   width: 847,
   height: 900,
   ...face([304, 157, 162, 224], [[339, 243], [416, 240], [373, 287], [346, 319], [416, 316]], "senang"),
@@ -34,7 +34,7 @@ export const FIRST = {
   ],
 };
 export const SECOND = {
-  src: "/img/contoh-b.jpg",
+  src: "/img/contoh-b.webp",
   width: 653,
   height: 692,
   ...face([318, 102, 104, 139], [[344, 154], [393, 153], [368, 183], [348, 204], [392, 203]], "senang"),
