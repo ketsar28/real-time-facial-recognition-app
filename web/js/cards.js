@@ -1,13 +1,19 @@
 // Kartu hasil untuk satu wajah, dipakai halaman Kamera dan Foto.
 import { h } from "./dom.js";
 import { EMOTIONS, ageText, genderText, noteText, percent, topEmotions } from "./format.js";
+import { calm } from "./motion.js";
 
-function moodBar(scores) {
+// Batang bergeser dari nilai sebelumnya. Kartu baru tumbuh dari kosong lewat CSS.
+function moodBar(scores, from) {
   const parts = Object.entries(scores).filter(([, v]) => v >= 0.01);
   return h(
     "div",
     { class: "mood-bar", "aria-hidden": "true" },
-    parts.map(([key, value]) => h("i", { css: { "flex-grow": value, "background-color": EMOTIONS[key].color } })),
+    parts.map(([key, value]) => {
+      const part = h("i", { css: { "flex-grow": value, "background-color": EMOTIONS[key].color } });
+      if (from && !calm()) part.animate([{ flexGrow: from[key] ?? 0 }, { flexGrow: value }], { duration: 500, easing: "ease-out" });
+      return part;
+    }),
   );
 }
 
@@ -26,13 +32,14 @@ function moodTable(scores) {
   );
 }
 
-export function faceCard(face, { number, onsave, onhover, open, ontoggle } = {}) {
+/** `enter` diisi urutan kartu bila kartunya baru muncul, dan `from` diisi ekspresi sebelumnya. */
+export function faceCard(face, { number, onsave, onhover, open, ontoggle, enter, from } = {}) {
   const facts = [face.age && ageText(face.age), face.gender && genderText(face.gender)].filter(Boolean);
   const note = noteText(face.notes ?? []);
   const canSave = onsave && !face.name;
   return h(
     "li",
-    { class: "face", data: { face: number }, onmouseenter: () => onhover?.(true), onmouseleave: () => onhover?.(false) },
+    { class: enter === undefined ? "face" : "face enter", css: { "--i": enter ?? 0 }, data: { face: number }, onmouseenter: () => onhover?.(true), onmouseleave: () => onhover?.(false) },
     h(
       "div",
       { class: "face-head" },
@@ -52,7 +59,7 @@ export function faceCard(face, { number, onsave, onhover, open, ontoggle } = {})
         h("strong", {}, EMOTIONS[face.emotion.label].label),
         h("span", { class: "num" }, percent(face.emotion.confidence)),
       ),
-      moodBar(face.emotion.scores),
+      moodBar(face.emotion.scores, from),
       h(
         "details",
         { open: Boolean(open), ontoggle: (e) => ontoggle?.(e.target.open) },

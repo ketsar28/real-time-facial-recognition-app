@@ -36,9 +36,43 @@ function brackets(ctx, { x, y, width, height }, line) {
   ctx.stroke();
 }
 
+/** Lima titik wajah dan garis di antaranya: mata, hidung, dan sudut mulut. */
+export function drawPoints(ctx, points, size, alpha = 1) {
+  const [right, left, nose, mouthRight, mouthLeft] = points;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.beginPath();
+  for (const path of [[right, left, nose, right], [nose, mouthRight, mouthLeft, nose]])
+    path.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.lineWidth = Math.max(1, size * 0.4);
+  ctx.strokeStyle = "rgb(247 189 44 / 60%)";
+  ctx.stroke();
+  ctx.fillStyle = ACCENT;
+  for (const [x, y] of points) {
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** Sapuan cahaya dari atas ke bawah. `t` berjalan dari 0 sampai 1. */
+export function drawSweep(ctx, width, height, t) {
+  const tail = height * 0.28;
+  const y = t * (height + tail);
+  const glow = ctx.createLinearGradient(0, y - tail, 0, y);
+  glow.addColorStop(0, "rgb(247 189 44 / 0%)");
+  glow.addColorStop(1, "rgb(247 189 44 / 34%)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, y - tail, width, tail);
+  ctx.fillStyle = ACCENT;
+  ctx.fillRect(0, y - 1, width, 2);
+}
+
 /**
- * faces: [{ box, title, emotion, dim }]. scale mengubah piksel gambar ke piksel kanvas.
- * mirror diisi lebar gambar bila tampilannya dicerminkan (kamera depan).
+ * faces: [{ box, title, emotion, dim, lock, points }]. scale mengubah piksel gambar ke piksel kanvas.
+ * mirror diisi lebar gambar bila tampilannya dicerminkan (kamera depan). lock berjalan dari 0
+ * sampai 1 saat bingkai menutup ke wajah, dan points berisi lima titik wajah bila ingin digambar.
  */
 export function drawFaces(ctx, faces, { scale = 1, mirror = 0, font = 13 } = {}) {
   for (const face of faces) {
@@ -46,8 +80,17 @@ export function drawFaces(ctx, faces, { scale = 1, mirror = 0, font = 13 } = {})
     const box = {
       x: (mirror ? mirror - x - width : x) * scale, y: y * scale, width: width * scale, height: height * scale,
     };
-    ctx.globalAlpha = face.dim ? 0.35 : 1;
-    brackets(ctx, box, Math.max(2, font / 5));
+    const lock = face.lock ?? 1;
+    if (lock <= 0) continue;
+    const spread = (1 - lock) * 0.45;
+    ctx.globalAlpha = (face.dim ? 0.35 : 1) * Math.min(1, lock * 1.6);
+    brackets(ctx, {
+      x: box.x - box.width * spread, y: box.y - box.height * spread,
+      width: box.width * (1 + spread * 2), height: box.height * (1 + spread * 2),
+    }, Math.max(2, font / 5));
+    if (face.points && lock > 0.6)
+      drawPoints(ctx, face.points.map(([px, py]) => [(mirror ? mirror - px : px) * scale, py * scale]), Math.max(1.6, font / 7), (lock - 0.6) / 0.4);
+    if (lock < 0.85) continue; // tulisan menyusul setelah bingkainya mengunci
     const roomy = box.width >= font * 5.5;
     if (face.title) {
       const text = roomy ? face.title : face.title.split(" ").slice(0, 1).join("");

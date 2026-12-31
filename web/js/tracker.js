@@ -34,6 +34,8 @@ function pairUp(items, faces, boxOf) {
 }
 
 const mix = (from, to, k) => from + (to - from) * k;
+// Titik wajah disimpan sebagai bagian dari kotaknya, jadi ikut bergeser bersama kotak.
+const relative = ({ box, landmarks }) => landmarks?.map(([x, y]) => [(x - box.x) / box.width, (y - box.y) / box.height]);
 const best = (votes) => Object.entries(votes).reduce((a, b) => (b[1] > a[1] ? b : a));
 
 function vote(votes, label, weight) {
@@ -66,6 +68,7 @@ export class Tracker {
       track.vx = mix(track.vx, (face.box.x - track.target.x) / dt, 0.5);
       track.vy = mix(track.vy, (face.box.y - track.target.y) / dt, 0.5);
       track.target = { ...face.box };
+      track.points = relative(face);
       track.notes = face.notes;
       track.seen = now;
     }
@@ -74,7 +77,7 @@ export class Tracker {
       if (known.has(face)) continue;
       this.tracks.push({
         id: this.nextId++, box: { ...face.box }, target: { ...face.box }, vx: 0, vy: 0,
-        notes: face.notes, seen: now, ages: {}, ageInfo: {}, names: {},
+        points: relative(face), notes: face.notes, seen: now, ages: {}, ageInfo: {}, names: {},
       });
     }
     this.tracks = this.tracks.filter((t) => now - t.seen <= KEEP_MS);

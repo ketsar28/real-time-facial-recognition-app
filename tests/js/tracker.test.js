@@ -107,3 +107,12 @@ test("riwayat ekspresi mencatat satu titik per detik dan membuang yang lama", ()
   assert.deepEqual(log.ticks, [null, "senang", "netral"]);
   assert.deepEqual(log.summary(), { label: "senang", share: 2 / 3, seconds: 3 });
 });
+
+test("titik wajah ikut bergeser bersama kotaknya", () => {
+  const tracker = new Tracker();
+  const box = { x: 100, y: 50, width: 40, height: 80 };
+  tracker.update([{ box, notes: [], landmarks: [[110, 70], [130, 70]] }], 0);
+  assert.deepEqual(tracker.visible()[0].points, [[0.25, 0.25], [0.75, 0.25]]);
+  tracker.update([{ box: { ...box, x: 104 }, notes: [], landmarks: [[114, 70], [134, 70]] }], 100);
+  assert.deepEqual(tracker.visible()[0].points, [[0.25, 0.25], [0.75, 0.25]]);
+});
