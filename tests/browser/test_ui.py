@@ -291,7 +291,7 @@ def assert_fits(page, where):
             const box = (e) => e.getBoundingClientRect();
             const names = (list) => list.map((e) => e.textContent.trim());
             return [
-                names(shown.filter((e) => box(e).height < 40)),
+                names(shown.filter((e) => e.offsetHeight < 40)), // tidak terpengaruh kartu yang bergerak
                 names(shown.filter((e) => box(e).left < -1 || box(e).right > width + 1)),
             ];
         }""",
