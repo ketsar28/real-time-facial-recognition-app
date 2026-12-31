@@ -64,6 +64,7 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | Klik "Simpan nama" hilang | Kartu dibuat ulang saat tombol sedang ditekan | Pembaruan ditunda selama tombol ditekan, dan fokus keyboard dikembalikan |
 | Bingkai tertinggal di server | `WORK_CONCURRENCY` bernilai 1 | Diisi 2 |
 | Foto PNG 150 KB menghabiskan memori server | Isinya 40 megapiksel, dan disalin beberapa kali saat dibuka | Resolusi dibatasi, warna diubah per potongan, dan foto besar dibuka satu per satu |
+| Foto contoh rusak saat internet kembali | Browser melapor "online" sebelum jaringannya siap | `sw.js` mencoba lagi berkas yang belum punya salinan |
 | Kamera tidak menyala di HP lewat alamat IP | Browser hanya mengizinkan `https` dan `localhost` | Dicoba di versi yang sudah dideploy |
 | Teks tombol mengecil | Penulisan singkat `font` di CSS tidak sah | `font-family`, `font-size`, dan lainnya ditulis terpisah |
 | Tes atau `localhost` membuka aplikasi lain | Port yang sama dipakai program lain di IPv6 | Buka lewat `127.0.0.1` |

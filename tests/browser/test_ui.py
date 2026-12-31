@@ -69,7 +69,10 @@ def page(browser, url):
     page = context.new_page()
     problems: list[str] = []
     page.on("pageerror", lambda e: problems.append(str(e)))
-    page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
+    page.on(
+        "console",
+        lambda m: problems.append(f"{m.text} {m.location.get('url', '')}") if m.type == "error" else None,
+    )
     page.problems = problems
     page.goto("/")
     yield page
@@ -463,6 +466,7 @@ def test_tampilan_tetap_terbuka_tanpa_internet(page):
     expect(page.locator("#photo-random")).to_be_hidden()  # contoh tidak bisa dibaca tanpa internet
     page.context.set_offline(False)
     expect(page.locator("#photo-gallery button")).to_have_count(20)
+    page.wait_for_function("document.querySelector('#photo-gallery img').naturalWidth > 0")
 
 
 def test_beranda_beristirahat_saat_bingkai_diam(page):

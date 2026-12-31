@@ -41,7 +41,11 @@ addEventListener("activate", (e) => {
   );
 });
 
-async function fresh(request) {
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// Saat internet kembali, browser melapor "online" sedikit lebih awal daripada jaringannya. Berkas
+// yang belum punya salinan karena itu dicoba lagi, supaya fotonya tidak tampil rusak.
+async function fresh(request, retries = 3) {
   try {
     const response = await fetch(request);
     if (response.status === 200) {
@@ -52,7 +56,9 @@ async function fresh(request) {
   } catch (e) {
     const saved = await caches.match(request, { ignoreSearch: true });
     if (saved) return saved;
-    throw e;
+    if (!retries || request.mode === "navigate") throw e;
+    await pause(700);
+    return fresh(request, retries - 1);
   }
 }
 
