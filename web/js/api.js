@@ -23,10 +23,3 @@ export function analyze(blob, { mode = "full", embedding = false, signal } = {})
   form.append("file", blob, "foto.jpg");
   return post(`/api/analyze?mode=${mode}&embedding=${embedding}`, form, signal);
 }
-
-export function compare(first, second) {
-  const form = new FormData();
-  form.append("first", first, "pertama.jpg");
-  form.append("second", second, "kedua.jpg");
-  return post("/api/compare", form);
-}

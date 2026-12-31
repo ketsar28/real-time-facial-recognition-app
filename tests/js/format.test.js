@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { EMOTIONS, MATCH, MAYBE, MODEL, ageText, csvCell, decimal, genderText, identity, noteText, recognize, saveHint, similarity, toCsv, topEmotions } from "../../web/js/format.js";
+import { EMOTIONS, MATCH, MAYBE, MODEL, ageText, csvCell, decimal, genderText, identity, noteText, recognize, saveHint, similarity, toCsv, topEmotions, verdictOf } from "../../web/js/format.js";
 
 test("batas dan daftar ekspresi sama dengan yang dipakai server", () => {
   const engine = readFileSync(new URL("../../app/engine.py", import.meta.url), "utf8");
@@ -37,6 +37,10 @@ test("kemiripan di zona ragu hanya menjadi dugaan", () => {
   assert.deepEqual([at(0.4).name, at(0.4).guess], [null, "Sari"]);
   assert.deepEqual(at(0.2), { name: null, guess: null, score: null });
   assert.equal(decimal(0.4), "0,40");
+});
+
+test("kesimpulan perbandingan mengikuti kedua batas", () => {
+  assert.deepEqual([0.46, 0.4599, 0.363, 0.3629].map(verdictOf), ["sama", "ragu", "ragu", "berbeda"]);
 });
 
 test("contoh dari model lain dilewati, data lama tanpa penanda tetap dikenali", () => {

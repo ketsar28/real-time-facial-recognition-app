@@ -259,7 +259,7 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 
 .view-head { display: grid; gap: 12px; margin: clamp(8px, 2vw, 24px) 0 24px; max-width: 68ch; }
 .view-head > p { color: var(--muted); }
 .versus { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vw, 24px); }
-.slot { min-width: 0; display: grid; gap: 10px; align-content: start; }
+.slot { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
 .slot .stage { height: clamp(200px, min(40vw, 46svh), 420px); }
 .slot .stage > img { max-height: clamp(200px, min(40vw, 46svh), 420px); }
 .slot .drop { height: clamp(200px, min(40vw, 46svh), 420px); min-height: 0; padding: 16px; }

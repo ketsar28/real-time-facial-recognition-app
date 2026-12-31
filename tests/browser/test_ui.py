@@ -349,6 +349,21 @@ def test_foto_disaring_menurut_orang(page):
     expect(page.locator("#photo-strip img")).to_have_count(3)
 
 
+def test_bandingkan_memilih_wajah_di_foto_kelompok(page):
+    page.goto("/#bandingkan")
+    page.evaluate(SEND, ["paste", "contoh-kelompok"])
+    expect(page.locator("#slot-0 img").first).to_be_visible()
+    page.evaluate(SEND, ["paste", "contoh-kelompok"])
+    result = page.locator("#cmp-result h2")
+    expect(result).to_have_text("Kemungkinan besar orang yang sama", timeout=20_000)
+    choices = page.locator("#slot-1 .pick-row button")
+    expect(choices).to_have_count(7)
+    page.locator('#slot-1 .pick-row [aria-pressed="false"]').first.click()
+    expect(result).not_to_have_text("Kemungkinan besar orang yang sama")
+    expect(page.locator('#slot-1 .pick-row [aria-pressed="true"]')).to_have_count(1)
+    assert_fits(page, "pilihan wajah")
+
+
 def test_nama_pemilik_ada_di_kaki_semua_halaman(page):
     for view in ("kamera", "foto", "bandingkan", "tersimpan", "tentang"):
         page.evaluate("v => (location.hash = v)", view)

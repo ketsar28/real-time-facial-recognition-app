@@ -1,8 +1,8 @@
-import { compare } from "./api.js";
+import { analyze } from "./api.js";
 import { $, h, openDialog, toast } from "./dom.js";
-import { drawFaces, drawSweep, fitCanvas } from "./draw.js";
-import { fetchSample, pickFiles, preparePhoto } from "./files.js";
-import { noteText } from "./format.js";
+import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
+import { fetchSample, loadImage, pickFiles, preparePhoto } from "./files.js";
+import { decimal, noteText, similarity, verdictOf } from "./format.js";
 import { calm, clamp, countUp, ease, loop } from "./motion.js";
 
 const slots = [null, null];
@@ -25,14 +25,12 @@ async function put(index, file) {
   } catch (e) {
     return toast(e.message);
   }
-  slots.forEach((s) => s && (s.face = null));
   render();
 }
 
 function clear(index) {
   URL.revokeObjectURL(slots[index].url);
   slots[index] = null;
-  slots.forEach((s) => s && (s.face = null));
   render();
   run();
 }
@@ -74,7 +72,7 @@ function paint(index, now) {
   canvas.style.width = `${image.clientWidth}px`;
   canvas.style.height = `${image.clientHeight}px`;
   const ctx = fitCanvas(canvas);
-  if (photo.face)
+  if (photo.face && matched)
     drawFaces(ctx, [{ box: photo.face.box, points: photo.face.landmarks, lock: calm() ? 1 : ease((now - matched) / 450) }], {
       scale: image.clientWidth / photo.width,
     });
@@ -85,7 +83,7 @@ function paint(index, now) {
 function link(now) {
   const canvas = $("#cmp-links");
   const ctx = fitCanvas(canvas);
-  if (!slots[0]?.face || !slots[1]?.face) return;
+  if (!matched || !slots[0]?.face || !slots[1]?.face) return;
   const frame = canvas.getBoundingClientRect();
   const [from, to] = slots.map((photo, i) => {
     const area = $(`#slot-${i} img`).getBoundingClientRect();
@@ -111,6 +109,32 @@ function link(now) {
   });
 }
 
+/** Foto dibaca sekali saja, jadi mengganti pilihan wajah tidak perlu bertanya ke server lagi. */
+async function read(photo, index) {
+  if (photo.faces) return;
+  const { faces } = await analyze(photo.blob, { mode: "detect", embedding: true });
+  if (!faces.length) throw new Error(`Tidak ada wajah di foto ${names[index]}. Pakai foto yang wajahnya terlihat jelas.`);
+  if (faces.length > 1) {
+    const image = await loadImage(photo.url);
+    for (const face of faces) face.thumb = faceThumb(image, face.box);
+  }
+  const area = ({ box }) => box.width * box.height;
+  photo.faces = faces;
+  photo.face = faces.reduce((a, b) => (area(b) > area(a) ? b : a));
+}
+
+function renderChoices() {
+  slots.forEach((photo, i) => {
+    const row = $(`#slot-${i} .pick-row`);
+    if (!row) return;
+    const faces = photo?.faces?.length > 1 ? photo.faces : [];
+    row.hidden = !faces.length;
+    row.replaceChildren(...faces.map((face, n) =>
+      h("button", { type: "button", "aria-label": `Pakai wajah ${n + 1} di foto ${names[i]}`, "aria-pressed": String(face === photo.face), onclick: () => ((photo.face = face), run()) },
+        h("img", { src: face.thumb, alt: "" }))));
+  });
+}
+
 const animate = loop((now) => {
   if (!$(".versus").clientWidth) return false;
   [0, 1].forEach((i) => paint(i, now));
@@ -126,6 +150,7 @@ function render() {
         ? [
             h("button", { class: "stage stage-photo", type: "button", "aria-label": `Perbesar foto ${names[i]}`, onclick: () => enlarge(i) },
               h("img", { src: photo.url, alt: photo.name, onload: animate }), h("canvas", { "aria-hidden": "true" })),
+            h("div", { class: "pick-row", role: "group", "aria-label": `Wajah di foto ${names[i]}`, hidden: true }),
             h("div", { class: "stage-bar" },
               h("button", { class: "btn", type: "button", onclick: () => pick(i) }, "Ganti"),
               h("button", { class: "btn", type: "button", onclick: () => clear(i) }, "Hapus")),
@@ -145,21 +170,25 @@ async function run() {
   const result = $("#cmp-result");
   result.replaceChildren();
   showProblem("");
-  busy = 0;
+  busy = matched = 0;
+  renderChoices();
+  animate();
   if (!slots[0] || !slots[1]) return;
   result.replaceChildren(h("p", { class: "verdict" }, "Membandingkan kedua wajah"));
   busy = performance.now();
   animate();
   try {
-    const data = await compare(slots[0].blob, slots[1].blob);
+    await Promise.all(slots.map(read));
     if (mine !== turn) return;
-    [data.first, data.second].forEach((side, i) => (slots[i].face = side.face));
+    renderChoices();
+    const faces = slots.map((photo) => photo.face);
+    const value = similarity(faces[0].embedding, faces[1].embedding);
     busy = 0;
     matched = performance.now();
     animate();
-    const [heading, text] = RESULTS[data.verdict];
-    const notes = [data.first, data.second].map((s, i) => s.face.notes.length && `Foto ${names[i]}: ${noteText(s.face.notes)}`).filter(Boolean);
-    const score = Math.max(0, data.similarity);
+    const [heading, text] = RESULTS[verdictOf(value)];
+    const notes = faces.map((face, i) => face.notes.length && `Foto ${names[i]}: ${noteText(face.notes)}`).filter(Boolean);
+    const score = Math.max(0, value);
     const place = (value) => `${clamp(value * 100, 3, 97)}%`;
     const marker = h("b", { css: { left: place(score) } });
     result.replaceChildren(
@@ -172,7 +201,7 @@ async function run() {
     );
     countUp(score, (value) => {
       marker.style.left = place(value);
-      marker.textContent = value.toFixed(2).replace(".", ",");
+      marker.textContent = decimal(value);
     }, 1200);
   } catch (e) {
     if (mine !== turn) return;

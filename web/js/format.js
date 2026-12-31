@@ -70,6 +70,9 @@ export const identity = (match) => ({
   name: match?.sure ? match.name : null, guess: match && !match.sure ? match.name : null, score: match?.score ?? null,
 });
 
+/** Kesimpulan dari satu nilai kemiripan, sama dengan yang dipakai /api/compare. */
+export const verdictOf = (score) => (score >= MATCH ? "sama" : score >= MAYBE ? "ragu" : "berbeda");
+
 export const decimal = (value) => value.toFixed(2).replace(".", ",");
 
 // Sel yang diawali =, +, - atau @ bisa dijalankan Excel sebagai rumus, jadi diberi petik.
