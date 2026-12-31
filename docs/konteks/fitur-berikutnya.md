@@ -1,6 +1,6 @@
 # Kekurangan dan fitur berikutnya
 
-Diperbarui 31 Desember 2026, setelah versi 2.3.0. Yang sudah selesai dicatat di [status.md](status.md). Urutannya adalah usulan, dan pemilik yang memutuskan.
+Diperbarui 1 Januari 2027, setelah versi 2.3.1. Yang sudah selesai dicatat di [status.md](status.md). Urutannya adalah usulan, dan pemilik yang memutuskan.
 
 Ukuran pekerjaan: **S** satu atau dua berkas, **M** beberapa berkas, **L** menyentuh server, antarmuka, dan data sekaligus.
 
@@ -30,7 +30,8 @@ Ukuran pekerjaan: **S** satu atau dua berkas, **M** beberapa berkas, **L** menye
 
 Repo belum punya berkas `LICENSE`, sehingga orang lain secara hukum tidak bisa memakai kodenya. Kolom keterangan dan alamat situs di GitHub juga kosong.
 
-- **Pemilik:** memilih lisensi, misalnya MIT. Atribusi FairFace (CC BY 4.0) harus tetap ada di README.
+- **Pemilik:** di halaman repo, tekan ikon roda gigi di samping **About**, lalu isi keterangan dan alamat situs.
+- **Pemilik:** memilih lisensi, misalnya MIT kalau kodenya boleh dipakai orang lain. Kalau tidak, biarkan tanpa lisensi. Atribusi FairFace (CC BY 4.0) harus tetap ada di README.
 
 ---
 
@@ -90,7 +91,8 @@ Test otomatis hanya memakai Chrome.
 
 Belum ada yang memberi tahu bila aplikasi mati atau sering menjawab "server ramai".
 
-- **Kerjakan:** pemantau alamat `/api/health` dari luar server, dan hitungan jumlah permintaan, galat, serta waktu proses.
+- **Pemilik:** memasang pemantau `/api/health` dari luar server, lihat [PANDUAN bagian 7](../PANDUAN.md#memantau-situs).
+- **Kerjakan:** hitungan jumlah permintaan, galat, serta waktu proses.
 - **Perhatikan:** jangan mencatat isi foto, nama, atau sidik wajah.
 
 ### C5. Pemeriksaan paket otomatis

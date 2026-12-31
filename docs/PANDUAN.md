@@ -202,6 +202,14 @@ Cukup sekali, oleh pemilik domain:
 
 Hasilnya biasanya baru terlihat setelah beberapa hari sampai beberapa minggu.
 
+### Memantau situs
+
+Supaya ada kabar kalau situsnya mati. Cukup sekali, oleh pemilik:
+
+1. Buat akun di layanan pemantau yang punya paket gratis, misalnya [UptimeRobot](https://uptimerobot.com).
+2. Tambahkan pemantau jenis HTTP dengan alamat `https://visage.ketsarali.my.id/api/health`.
+3. Pilih email sebagai tujuan pemberitahuannya.
+
 ## 8. Membatalkan rilis
 
 Di server, kembalikan nomor versi yang lama di `.env`, lalu jalankan `sudo docker compose up -d --wait`. Image versi sebelumnya masih tersimpan di GitHub.
