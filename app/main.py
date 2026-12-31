@@ -146,6 +146,9 @@ class SecurityHeaders:
             "Referrer-Policy": "strict-origin-when-cross-origin",
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "DENY",
+            "Cross-Origin-Opener-Policy": "same-origin",
+            # Browser hanya memakainya di https, jadi tidak mengganggu http://localhost.
+            "Strict-Transport-Security": "max-age=31536000",
             "Cache-Control": cache,
         }
 

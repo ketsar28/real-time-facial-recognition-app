@@ -64,3 +64,26 @@ def test_skrip_dari_luar_dikunci_dengan_sidik_berkas(client):
     assert "<script>" not in response.text
     script = re.search(r"script-src ([^;]+)", response.headers["content-security-policy"])[1]
     assert "unsafe" not in script
+
+
+@pytest.mark.parametrize("path", ["/", "/foto", "/api/health", "/api/docs", "/js/main.js", "/tidak-ada"])
+def test_header_ada_di_semua_jawaban(client, path):
+    headers = client.get(path).headers
+    assert headers["x-content-type-options"] == "nosniff"
+    assert headers["x-frame-options"] == "DENY"
+    assert headers["cross-origin-opener-policy"] == "same-origin"
+    assert headers["strict-transport-security"].startswith("max-age=")
+    policy = headers["content-security-policy"]
+    assert "object-src 'none'" in policy and "base-uri 'none'" in policy
+
+
+@pytest.mark.parametrize(
+    "path", ["/.env", "/.git/config", "/app/main.py", "/..%2fapp%2fmain.py", "/%2e%2e/app/main.py"]
+)
+def test_berkas_di_luar_folder_web_tidak_terbuka(client, path):
+    assert client.get(path).status_code == 404
+
+
+def test_situs_lain_tidak_diberi_izin_membaca_jawaban(client):
+    headers = client.get("/api/info", headers={"Origin": "https://contoh.example"}).headers
+    assert "access-control-allow-origin" not in headers
