@@ -129,4 +129,4 @@ Foto contoh berasal dari NASA dan hanya dipakai sebagai ilustrasi. NASA tidak te
 
 ## Hak cipta
 
-© 2026 Muhammad Ketsar Ali. Hak cipta dilindungi.
+© Muhammad Ketsar Ali. Hak cipta dilindungi.
