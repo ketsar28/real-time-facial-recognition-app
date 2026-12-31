@@ -24,6 +24,7 @@ const SHELL = [
     "saved.js",
     "story.js",
     "theme.js",
+    "touch.js",
     "tracker.js",
   ].map((name) => `/js/${name}`),
 ];

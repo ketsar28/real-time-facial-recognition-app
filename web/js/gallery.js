@@ -2,6 +2,7 @@
 // Menambah contoh: taruh NAMA.webp dan NAMA-kecil.webp di web/img/contoh, lalu tulis di daftar ini.
 import { h, openDialog, toast } from "./dom.js";
 import { fetchSample } from "./files.js";
+import { whenNear } from "./touch.js";
 
 const face = (id, label) => ({ label, file: `contoh/${id}.webp`, thumb: `contoh/${id}-kecil.webp` });
 
@@ -73,7 +74,7 @@ export function tiles(samples, onpick) {
   return samples.map((sample) => {
     const wide = GROUPS.includes(sample);
     return h("li", { class: wide ? "wide" : undefined },
-      h("button", { type: "button", onclick: () => onpick(sample) }, thumb(sample, wide ? 360 : 176, 220), h("span", {}, sample.label)));
+      whenNear(h("button", { type: "button", onclick: () => onpick(sample) }, thumb(sample, wide ? 360 : 176, 220), h("span", {}, sample.label))));
   });
 }
 

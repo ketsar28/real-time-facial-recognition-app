@@ -6,6 +6,7 @@ import { calm, reveal, transition } from "./motion.js";
 import { loadPeople } from "./people.js";
 import * as photos from "./photos.js";
 import * as saved from "./saved.js";
+import { whenNear } from "./touch.js";
 
 // Sama dengan PAGES di app/pages.py. Setiap halaman punya alamat sendiri.
 const TITLES = {
@@ -123,15 +124,18 @@ const lift = () => document.body.classList.toggle("scrolled", scrollY > 24);
 addEventListener("scroll", lift, { passive: true });
 lift();
 
-// Bingkai area unggah sedikit mengikuti penunjuk.
-if (!calm() && matchMedia("(hover: hover)").matches)
-  addEventListener("pointermove", (e) => {
-    const drop = e.target.closest?.(".drop");
-    if (!drop) return;
-    const area = drop.getBoundingClientRect();
-    drop.style.setProperty("--px", `${((e.clientX - area.left) / area.width) * 100}%`);
-    drop.style.setProperty("--py", `${((e.clientY - area.top) / area.height) * 100}%`);
-  }, { passive: true });
+// Cahaya di area unggah mengikuti kursor atau jari.
+if (!calm())
+  for (const type of ["pointermove", "pointerdown"])
+    addEventListener(type, (e) => {
+      const drop = e.target.closest?.(".drop");
+      if (!drop) return;
+      const area = drop.getBoundingClientRect();
+      drop.style.setProperty("--px", `${((e.clientX - area.left) / area.width) * 100}%`);
+      drop.style.setProperty("--py", `${((e.clientY - area.top) / area.height) * 100}%`);
+    }, { passive: true });
+for (const el of document.querySelectorAll("#photo-pick, #photo-sample")) whenNear(el);
+addEventListener("touchstart", () => {}, { passive: true }); // Safari baru menampilkan :active setelah ada ini
 $("#tahun").textContent = new Date().getFullYear();
 loadPeople().catch((e) => toast(e.message));
 navigator.serviceWorker?.register("/sw.js").catch(() => {}); // aplikasinya tetap jalan tanpa ini

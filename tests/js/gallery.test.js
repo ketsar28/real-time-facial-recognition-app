@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { GROUPS, PAIRS, PORTRAITS, shuffled } from "../../web/js/gallery.js";
+
+// Galeri ikut memakai kemampuan layar sentuh milik browser, yang tidak ada di sini.
+globalThis.matchMedia = () => ({ matches: false });
+globalThis.IntersectionObserver = class {};
+const { GROUPS, PAIRS, PORTRAITS, shuffled } = await import("../../web/js/gallery.js");
 
 const img = new URL("../../web/img/", import.meta.url);
 const all = [...GROUPS, ...PORTRAITS, ...PAIRS.flatMap((p) => p.photos)];

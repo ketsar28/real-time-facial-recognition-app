@@ -5,6 +5,7 @@ import { loadImage, pickFiles, preparePhoto } from "./files.js";
 import { PAIRS, PORTRAITS, chooseSample, openSamples, shuffled, thumb, whenOnline } from "./gallery.js";
 import { decimal, noteText, similarity, verdictOf } from "./format.js";
 import { calm, clamp, countUp, ease, loop } from "./motion.js";
+import { whenNear } from "./touch.js";
 
 const slots = [null, null];
 const names = ["pertama", "kedua"];
@@ -157,7 +158,8 @@ function render() {
               h("button", { class: "btn", type: "button", onclick: () => clear(i) }, "Hapus")),
           ]
         : [
-            h("button", { class: "drop", type: "button", onclick: () => pick(i) }, h("strong", {}, `Foto ${names[i]}`), h("span", {}, "Pilih, seret, atau tempel")),
+            whenNear(h("button", { class: "drop", type: "button", onclick: () => pick(i) }, h("strong", {}, `Foto ${names[i]}`),
+              h("span", { class: "by-mouse" }, "Pilih, seret, atau tempel"), h("span", { class: "by-touch" }, "Pilih dari galeri"))),
             h("div", { class: "stage-bar" },
               h("button", { class: "btn", type: "button", onclick: () => chooseSample(async ([file]) => (await put(i, file), run()), PORTRAITS) }, "Pakai contoh")),
           ]),
@@ -227,7 +229,7 @@ export function setup() {
   });
   $("#cmp-random").addEventListener("click", () => start(shuffled(PORTRAITS, 2)));
   whenOnline(() => $("#cmp-samples").replaceChildren(...PAIRS.map((pair) =>
-    h("button", { class: "pair", type: "button", onclick: () => start(pair.photos) },
-      pair.photos.map((photo) => thumb(photo, 72, 72)), h("span", {}, pair.label)))));
+    whenNear(h("button", { class: "pair", type: "button", onclick: () => start(pair.photos) },
+      pair.photos.map((photo) => thumb(photo, 72, 72)), h("span", {}, pair.label))))));
   new ResizeObserver(animate).observe($(".versus"));
 }
