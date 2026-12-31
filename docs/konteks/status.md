@@ -6,10 +6,10 @@ Diperbarui 31 Desember 2026.
 
 | Hal | Keadaan |
 | --- | --- |
-| Versi | 2.0.0, dengan tampilan baru di `main` yang belum dirilis |
+| Versi | 2.1.0 |
 | Cabang | Hanya `main` |
-| Server | Berjalan di VPS, versi 2.0.0. Belum bisa dibuka lewat domain |
-| Test | 91 test Python dan 18 test JavaScript, dijalankan GitHub setiap push |
+| Alamat | <https://visage.ketsarali.my.id>, berjalan di VPS |
+| Test | 96 test Python dan 18 test JavaScript, dijalankan GitHub setiap push |
 
 ## Yang sudah jadi
 
@@ -19,12 +19,13 @@ Diperbarui 31 Desember 2026.
 - Wajah tersimpan di browser, sampai lima contoh per orang.
 - REST API dengan dokumentasi yang bisa dicoba.
 - Beranda layar penuh dengan adegan gulir, dan animasi di semua halaman.
-- Tema terang dan gelap, tampilan HP sampai laptop.
+- Tema terang dan gelap. Semua halaman menyesuaikan layar dari 320 piksel sampai layar besar, termasuk HP yang dimiringkan.
+- Nama pemilik di kaki setiap halaman, dan pratinjau saat tautan dibagikan.
 - Pemeriksaan otomatis setiap push, dan pembuatan image setiap tanda versi.
 
 ## Menunggu pemilik
 
-1. Catatan DNS `A` untuk `wajah.ketsarali.my.id`, atau nama domain lain. Setelah itu https dipasang dan kamera dicoba dari HP.
+1. Mencoba kamera dari HP sungguhan.
 2. Izin memulai tes performa.
 3. Pilihan lisensi repo.
 
@@ -33,7 +34,6 @@ Diperbarui 31 Desember 2026.
 - Banyak pengguna sekaligus.
 - Kamera HP sungguhan, Safari, dan Firefox.
 - Akurasi pada data besar.
-- https di domain akhirnya.
 
 ## Keputusan yang sudah diambil
 

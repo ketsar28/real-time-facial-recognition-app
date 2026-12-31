@@ -34,7 +34,7 @@ from app.schemas import (
     face_out,
 )
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 log = logging.getLogger("wajah")
 
 
