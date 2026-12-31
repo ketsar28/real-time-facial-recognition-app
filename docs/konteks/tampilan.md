@@ -54,6 +54,25 @@ Semua gerakan bercerita tentang hal yang sama: wajah dicari, dikunci, lalu dibac
 | Muncul saat digulir | Isi halaman panjang | Atribut `data-reveal` |
 | Peralihan halaman dan tema | Berpindah | `transition` di `motion.js` |
 
+### Kursor dan sentuhan
+
+HP tidak punya kursor. Setiap efek yang muncul saat ditunjuk harus punya padanan sentuh dari tabel ini.
+
+| Di komputer | Di HP | Letak |
+| --- | --- | --- |
+| Wajah di foto pembuka ditunjuk | Wajahnya diketuk, atau fotonya digeser ke wajah di sebelahnya | `swipe` di `touch.js`, `hero.js` |
+| Foto contoh, pasangan, dan area unggah bergerak saat ditunjuk | Bergerak saat melewati tengah layar | `whenNear` memberi kelas `near` |
+| Cahaya area unggah mengikuti kursor | Mengikuti jari | `main.js` |
+| Kartu ditunjuk, wajahnya disorot di foto | Fotonya menempel di atas, dan sorotannya mengikuti kartu yang sedang dibaca | `follow` di `photos.js` |
+| Tombol berubah warna saat ditunjuk | Tombol mengecil sedikit saat ditekan | `:active` di `app.css` |
+| Foto lain dipilih dari deretan | Deretan, atau geser fotonya | `step` di `photos.js` |
+
+- Perubahan warna saat ditunjuk ditulis di dalam `@media (hover: hover)`, supaya tidak tertinggal setelah diketuk.
+- Elemen yang bisa digeser diberi `touch-action: pan-y pinch-zoom`, supaya gulir dan cubit tetap jalan.
+- Kalimat yang menyebut kursor atau keyboard ditulis dua kali, dengan kelas `by-mouse` dan `by-touch`.
+
+### Aturan gerakan
+
 - Pakai `transform`, `opacity`, `clip-path`, atau kanvas, tanpa library.
 - Putaran gambar memakai `loop` dan harus berhenti bila tidak terlihat, atau bila tidak ada lagi yang berubah. Adegan beranda berhenti saat kamera menyala.
 - Tanyakan `calm()` sebelum menganimasikan dengan JavaScript. Bila benar, tampilkan langsung keadaan akhirnya.

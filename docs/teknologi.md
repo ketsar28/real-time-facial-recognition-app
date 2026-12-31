@@ -68,7 +68,9 @@ Berkas di `web/` langsung dibaca browser. Tidak ada React, Tailwind, npm, maupun
 | Seret dan tempel | Memasukkan foto dari mana saja di halaman | `files.js` |
 | View Transitions | Peralihan halaman dan tema | `motion.js` |
 | Web Animations, CSS `@keyframes`, `@property` | Gerakan kartu, menu, dan bingkai | `motion.js`, `cards.js`, `app.css` |
-| `IntersectionObserver`, `ResizeObserver` | Memulai gerakan saat terlihat dan menyesuaikan ukuran | `motion.js`, `hero.js`, `story.js` |
+| `IntersectionObserver`, `ResizeObserver` | Memulai gerakan saat terlihat dan menyesuaikan ukuran | `motion.js`, `hero.js`, `story.js`, `touch.js` |
+| Pointer Events, `touch-action` | Geseran jari ke samping tanpa mengganggu gulir | `touch.js`, `app.css` |
+| Media query `hover` dan `pointer` | Membedakan layar sentuh dan kursor | `touch.js`, `app.css` |
 | `<dialog>` | Jendela nama, konfirmasi, dan perbesar foto | `dom.js` |
 | Fullscreen | Kamera layar penuh | `camera.js` |
 | History | Alamat tiap halaman dan tombol kembali | `main.js` |

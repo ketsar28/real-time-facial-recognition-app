@@ -68,6 +68,7 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | Kamera tidak menyala di HP lewat alamat IP | Browser hanya mengizinkan `https` dan `localhost` | Dicoba di versi yang sudah dideploy |
 | Teks tombol mengecil | Penulisan singkat `font` di CSS tidak sah | `font-family`, `font-size`, dan lainnya ditulis terpisah |
 | Tes atau `localhost` membuka aplikasi lain | Port yang sama dipakai program lain di IPv6 | Buka lewat `127.0.0.1` |
+| Efek kursor tidak ada di HP | HP tidak punya kursor, jadi `:hover` tidak pernah aktif atau malah tertinggal setelah diketuk | Setiap efek kursor punya padanan sentuh, lihat [tampilan.md](tampilan.md#kursor-dan-sentuhan) |
 | Tombol terbaca 39,99994 piksel di test | Kartunya sedang bergerak | Ukuran diambil dari `offsetHeight` |
 | Saringan orang tidak muncul | Foto selesai dibaca di latar belakang tanpa memperbarui daftar | Daftar foto diperbarui setiap satu foto selesai |
 | Skor kecepatan 56 | Beranda digambar terus walau diam, dan fotonya menunggu JavaScript | Lihat [Kecepatan](../arsitektur.md#kecepatan) |

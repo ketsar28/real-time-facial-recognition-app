@@ -38,7 +38,9 @@ Lebih suka Docker? Cukup `docker compose up --build`.
 
 Nama yang belum pasti ditulis "Mungkin ..." beserta nilai kemiripannya. Aplikasi ini bisa dipasang di layar utama HP, dan tampilannya tetap terbuka tanpa internet.
 
-Beranda dibuka dengan foto layar penuh yang wajahnya bisa ditunjuk, lalu adegan gulir yang memperlihatkan bagaimana satu wajah dicari, diluruskan, dibaca, dan dikenali. Saat foto atau kamera dibaca, bingkainya mengunci ke wajah satu per satu. Semua gerakan mati bila pengguna memilih "kurangi gerakan" di perangkatnya.
+Beranda dibuka dengan foto layar penuh yang wajahnya bisa ditunjuk atau diketuk, lalu adegan gulir yang memperlihatkan bagaimana satu wajah dicari, diluruskan, dibaca, dan dikenali. Saat foto atau kamera dibaca, bingkainya mengunci ke wajah satu per satu. Semua gerakan mati bila pengguna memilih "kurangi gerakan" di perangkatnya.
+
+Di HP, gerakannya mengikuti jari dan gulir. Foto pembuka bisa digeser dari wajah ke wajah, foto contoh di tengah layar ikut bergerak, dan foto hasil tetap terlihat di atas sambil menandai wajah yang sedang Anda baca. Kalau ada beberapa foto, geser ke samping untuk berpindah.
 
 Tampilan menyesuaikan HP, tablet, dan laptop, punya tema terang dan gelap, dan bisa dipakai dengan keyboard.
 

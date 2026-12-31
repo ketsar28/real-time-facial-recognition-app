@@ -28,6 +28,8 @@ Test memakai model sungguhan, bukan tiruan, jadi `python -m app.models` harus su
 - Izin kamera ditolak
 - Beranda bergerak antar wajah, dan adegan gulirnya menjelaskan langkah yang benar
 - Dengan pengaturan "kurangi gerakan", tidak ada animasi dan semua isi langsung terbaca
+- Di HP tiruan dengan layar sentuh: beranda digeser antar wajah dan tetap bisa digulir, contoh di tengah layar ikut bergerak, sorotan wajah mengikuti kartu yang dibaca (tegak dan miring), dan foto berpindah dengan geseran
+- Efek layar sentuh tidak muncul di komputer, atau saat "kurangi gerakan" dipilih
 - Foto dipilih, diseret, dan ditempel, lalu diperbesar, diganti, dihapus, dan diunduh
 - Foto contoh dipilih dari galeri, ditambahkan saat halaman sudah berisi foto, dan diacak
 - Berkas rusak dan foto tanpa wajah

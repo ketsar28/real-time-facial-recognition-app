@@ -6,10 +6,10 @@ Diperbarui 31 Desember 2026.
 
 | Hal | Keadaan |
 | --- | --- |
-| Versi | 2.2.1 |
+| Versi | 2.3.0 |
 | Cabang | Hanya `main` |
 | Alamat | <https://visage.ketsarali.my.id>, berjalan di VPS |
-| Test | 144 test Python dan 33 test JavaScript, dijalankan GitHub setiap push |
+| Test | 152 test Python dan 33 test JavaScript, dijalankan GitHub setiap push |
 
 ## Yang sudah jadi
 
@@ -23,6 +23,7 @@ Diperbarui 31 Desember 2026.
 - Wajah tersimpan di browser, sampai lima contoh per orang, dengan cadangan dan pemulihan.
 - REST API dengan dokumentasi yang bisa dicoba.
 - Beranda layar penuh dengan adegan gulir, dan animasi di semua halaman.
+- Gerakan yang setara di HP: geseran jari, efek yang mengikuti gulir, dan sorotan wajah saat hasil dibaca.
 - Tema terang dan gelap. Semua halaman menyesuaikan layar dari 320 piksel sampai layar besar, termasuk HP yang dimiringkan.
 - Nama pemilik di kaki setiap halaman, dan pratinjau saat tautan dibagikan.
 - Alamat, judul, dan keterangan sendiri untuk tiap halaman, peta situs, dan data terstruktur.

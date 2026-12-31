@@ -55,6 +55,7 @@ Masing-masing hanya punya satu permintaan pada satu waktu, jadi kecepatannya men
 | `web/js/main.js` | Perpindahan halaman, tema, dan pembagian foto yang diseret atau ditempel |
 | `web/js/camera.js`, `photos.js`, `compare.js`, `saved.js` | Satu berkas untuk tiap halaman |
 | `web/js/motion.js` | Gerakan bersama: peralihan halaman, angka berjalan, dan muncul saat digulir |
+| `web/js/touch.js` | Padanan sentuh untuk efek kursor: geseran jari, dan efek yang hidup di tengah layar |
 | `web/js/hero.js`, `story.js` | Pembuka beranda dan adegan gulir perjalanan satu wajah |
 | `web/js/sample.js` | Hasil analisis foto contoh untuk beranda, supaya server tidak dipanggil |
 | `web/js/gallery.js` | Daftar foto contoh, pasangan contoh, dan galerinya |
