@@ -4,7 +4,9 @@ Semua gaya ada di `web/css/app.css`. Pakai variabel dan kelas yang sudah ada seb
 
 ## Gagasan utama
 
-Kamera atau foto adalah isi utama, dan sisanya mendukung. Gambar di kiri, hasil di kanan, lalu bertumpuk di layar kecil. Tanda khasnya adalah sudut bingkai kuning di sekitar wajah, yang juga dipakai di area unggah.
+Pemilik menginginkan tampilan yang modern dan hidup. Halaman yang diam dan hanya berisi kotak serta teks dianggap membosankan.
+
+Kamera atau foto adalah isi utama, dan sisanya mendukung. Gambar di kiri, hasil di kanan, lalu bertumpuk di layar kecil. Tanda khasnya adalah empat sudut bingkai di sekitar wajah. Bentuk yang sama dipakai di menu, area unggah, dan halaman kosong.
 
 ## Warna
 
@@ -28,6 +30,7 @@ Kamera atau foto adalah isi utama, dan sisanya mendukung. Gambar di kiri, hasil 
 | --- | --- |
 | `btn`, `btn-main`, `btn-big`, `btn-small`, `btn-quiet`, `btn-danger` | Tombol |
 | `workbench`, `stage-wrap`, `stage`, `stage-bar`, `panel` | Susunan gambar di kiri dan hasil di kanan |
+| `hero`, `story`, `closing` | Bagian beranda yang memenuhi lebar layar |
 | `drop`, `drop-hero` | Area unggah |
 | `face`, `mood-bar`, `mood-table` | Kartu hasil satu wajah, dibuat oleh `faceCard` |
 | `dialog`, `toast`, `veil` | Lapisan di atas halaman |
@@ -35,6 +38,26 @@ Kamera atau foto adalah isi utama, dan sisanya mendukung. Gambar di kiri, hasil 
 | `hint`, `problem`, `notice`, `empty` | Keterangan, galat, dan keadaan kosong |
 
 Font Hanken Grotesk disimpan di `web/fonts/`. Font dari situs lain ditolak oleh pengaturan keamanan.
+
+## Gerakan
+
+Semua gerakan bercerita tentang hal yang sama: wajah dicari, dikunci, lalu dibaca. Gerakan baru sebaiknya memakai salah satu dari ini.
+
+| Gerakan | Kapan | Letak |
+| --- | --- | --- |
+| Sapuan cahaya | Gambar sedang dibaca | `drawSweep` di `draw.js` |
+| Bingkai mengunci | Wajah baru ditemukan | Nilai `lock` di `drawFaces` |
+| Titik wajah | Wajah sedang diikuti | `drawPoints` di `draw.js` |
+| Kartu naik berurutan | Hasil baru datang | Pilihan `enter` di `faceCard` |
+| Angka berjalan | Nilai kemiripan | `countUp` di `motion.js` |
+| Muncul saat digulir | Isi halaman panjang | Atribut `data-reveal` |
+| Peralihan halaman dan tema | Berpindah | `transition` di `motion.js` |
+
+- Pakai `transform`, `opacity`, `clip-path`, atau kanvas, tanpa library.
+- Putaran gambar memakai `loop` dan harus berhenti bila tidak terlihat. Adegan beranda berhenti saat kamera menyala.
+- Tanyakan `calm()` sebelum menganimasikan dengan JavaScript. Bila benar, tampilkan langsung keadaan akhirnya.
+- Kartu kamera dibuat ulang beberapa kali per detik. Hanya kartu wajah baru yang boleh diberi `enter`, supaya tidak berkedip.
+- Di HP, menu berada di bawah layar.
 
 ## Yang harus dijaga
 

@@ -6,10 +6,10 @@ Diperbarui 31 Desember 2026.
 
 | Hal | Keadaan |
 | --- | --- |
-| Versi | 2.0.0 |
+| Versi | 2.0.0, dengan tampilan baru di `main` yang belum dirilis |
 | Cabang | Hanya `main` |
 | Server | Berjalan di VPS, versi 2.0.0. Belum bisa dibuka lewat domain |
-| Test | 88 test Python dan 17 test JavaScript lolos di komputer pada 31 Desember 2026 |
+| Test | 91 test Python dan 18 test JavaScript, dijalankan GitHub setiap push |
 
 ## Yang sudah jadi
 
@@ -18,6 +18,7 @@ Diperbarui 31 Desember 2026.
 - Membandingkan dua foto.
 - Wajah tersimpan di browser, sampai lima contoh per orang.
 - REST API dengan dokumentasi yang bisa dicoba.
+- Beranda layar penuh dengan adegan gulir, dan animasi di semua halaman.
 - Tema terang dan gelap, tampilan HP sampai laptop.
 - Pemeriksaan otomatis setiap push, dan pembuatan image setiap tanda versi.
 

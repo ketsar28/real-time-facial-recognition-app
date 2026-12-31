@@ -53,6 +53,9 @@ Masing-masing hanya punya satu permintaan pada satu waktu, jadi kecepatannya men
 | `app/config.py` | Pengaturan dari environment variable |
 | `web/js/main.js` | Perpindahan halaman, tema, dan pembagian foto yang diseret atau ditempel |
 | `web/js/camera.js`, `photos.js`, `compare.js`, `saved.js` | Satu berkas untuk tiap halaman |
+| `web/js/motion.js` | Gerakan bersama: peralihan halaman, angka berjalan, dan muncul saat digulir |
+| `web/js/hero.js`, `story.js` | Pembuka beranda dan adegan gulir perjalanan satu wajah |
+| `web/js/sample.js` | Hasil analisis foto contoh untuk beranda, supaya server tidak dipanggil |
 | `web/js/tracker.js` | Pelacakan wajah dan riwayat ekspresi |
 | `web/js/people.js` | Penyimpanan wajah di IndexedDB |
 | `web/js/draw.js`, `cards.js` | Bingkai di atas gambar, dan kartu hasil |
@@ -72,6 +75,8 @@ Kalau menambah ekspresi atau mengubah batas pencocokan, ubah `app/engine.py` dan
 **Wajah tersimpan ada di browser.** Data wajah termasuk data pribadi yang sensitif. Dengan menyimpannya di perangkat pengguna, server tidak punya apa pun yang bisa bocor. Akibatnya daftar itu tidak ikut pindah ke perangkat lain.
 
 **Keluaran ras dari FairFace tidak dipakai.** Model itu menghasilkannya, tetapi nilainya tidak dibaca dan tidak dikirim.
+
+**Animasi tanpa library.** Adegan beranda digambar di kanvas, dan peralihan halaman memakai kemampuan bawaan browser. Browser yang belum mendukungnya tetap berpindah halaman seperti biasa. Adegan berhenti begitu kamera menyala atau berandanya tidak terlihat, jadi tidak berebut tenaga dengan pembacaan wajah.
 
 **Tanpa framework antarmuka.** Halamannya sedikit dan logikanya berpusat pada kamera dan kanvas. Tanpa proses build, proyek ini cukup dijalankan dengan Python.
 

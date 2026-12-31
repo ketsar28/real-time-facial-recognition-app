@@ -43,6 +43,7 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | `web/img/contoh-kelompok.jpg` | `web/js/sample.js`, test yang mengharapkan tujuh wajah, dan kedua workflow GitHub |
 | `VERSION` di `app/main.py` | Tanda git `vX.Y.Z` saat merilis |
 | Alamat API baru yang menerima lebih dari satu foto | Batas ukuran di kelas `BodyLimit` dan `client_max_body_size` di nginx |
+| Foto contoh `a` atau `b`, atau model pencocokan | Angka di `web/js/sample.js` dan tulisan 0,71 di beranda |
 | Halaman baru | `TITLES` di `main.js`, menu di `index.html`, dan test lebar halaman |
 | `infra/compose.yaml` | Salin ke server, karena rilis tidak mengirimnya otomatis |
 
@@ -57,4 +58,5 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | Bingkai tertinggal di server | `WORK_CONCURRENCY` bernilai 1 | Diisi 2 |
 | Kamera tidak menyala di HP lewat alamat IP | Browser hanya mengizinkan `https` dan `localhost` | Dicoba di versi yang sudah dideploy |
 | Teks tombol mengecil | Penulisan singkat `font` di CSS tidak sah | `font-family`, `font-size`, dan lainnya ditulis terpisah |
+| Tes atau `localhost` membuka aplikasi lain | Port yang sama dipakai program lain di IPv6 | Buka lewat `127.0.0.1` |
 | Pesan `setPreferableTarget` di terminal | Bawaan OpenCV 5 | Diabaikan |

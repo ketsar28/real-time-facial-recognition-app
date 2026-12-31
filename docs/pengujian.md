@@ -24,9 +24,11 @@ Test memakai model sungguhan, bukan tiruan, jadi `python -m app.models` harus su
 
 - Kamera menyala, wajah dilacak, nama disimpan lalu langsung dikenali, dan kamera benar-benar mati saat pindah halaman
 - Izin kamera ditolak
+- Beranda bergerak antar wajah, dan adegan gulirnya menjelaskan langkah yang benar
+- Dengan pengaturan "kurangi gerakan", tidak ada animasi dan semua isi langsung terbaca
 - Foto dipilih, diseret, dan ditempel, lalu diperbesar, diganti, dihapus, dan diunduh
 - Berkas rusak dan foto tanpa wajah
-- Dua foto dibandingkan
+- Dua foto dibandingkan, dengan garis penghubung yang muncul lalu hilang saat fotonya dihapus
 - Wajah tersimpan tetap ada setelah halaman dimuat ulang, diganti namanya, dikenali di foto lain, dan dihapus
 - Halaman tidak melebar ke samping dan tombolnya cukup besar di lebar 320, 390, 768, dan 1280 piksel
 - Tidak ada galat JavaScript di semua alur di atas
