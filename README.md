@@ -2,7 +2,7 @@
 
 Aplikasi web yang membaca wajah langsung dari kamera atau foto: letak wajah, perkiraan usia dan gender, ekspresi, serta nama orang yang sudah disimpan. Semua fitur juga tersedia lewat REST API.
 
-![Kamera menyala dan tujuh wajah terbaca](docs/gambar/kamera.webp)
+![Beranda: foto layar penuh dengan bingkai yang berpindah antar wajah](docs/gambar/beranda.webp)
 
 **Pertama kali menjalankan proyek ini?** Ikuti [panduan lengkap](docs/PANDUAN.md): pasang alat, jalankan, Docker, deploy, sampai mengatasi masalah.
 
@@ -34,7 +34,13 @@ Lebih suka Docker? Cukup `docker compose up --build`.
 | **Tersimpan** | Daftar orang yang dikenali. Satu orang bisa punya sampai lima contoh wajah. Datanya hanya ada di browser |
 | **Tentang** | Cara kerja, batas akurasi, dan privasi |
 
+Beranda dibuka dengan foto layar penuh yang wajahnya bisa ditunjuk, lalu adegan gulir yang memperlihatkan bagaimana satu wajah dicari, diluruskan, dibaca, dan dikenali. Saat foto atau kamera dibaca, bingkainya mengunci ke wajah satu per satu. Semua gerakan mati bila pengguna memilih "kurangi gerakan" di perangkatnya.
+
 Tampilan menyesuaikan HP, tablet, dan laptop, punya tema terang dan gelap, dan bisa dipakai dengan keyboard.
+
+| Adegan gulir di beranda | Kamera |
+| --- | --- |
+| ![Dua foto orang yang sama dicocokkan](docs/gambar/adegan.webp) | ![Kamera menyala dan tujuh wajah terbaca](docs/gambar/kamera.webp) |
 
 | Foto | Bandingkan |
 | --- | --- |
