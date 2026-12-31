@@ -176,6 +176,8 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 
 .view-wide > :is(.hero, .story, .closing) { color: #f4f4f0; }
 .hero { position: relative; overflow: hidden; background: #101213; min-height: max(100svh, 27vw + 300px); }
 .hero > img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
+/* Sebelum JavaScript mengatur letaknya */
+.hero > img:not([style]) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .hero > canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
 .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(16 18 19 / 72%), transparent 120px, transparent 42%, rgb(16 18 19 / 90%) 74%, #101213); }
 .hero-copy {
@@ -310,6 +312,10 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 
 .prose > ul { display: grid; gap: 10px; }
 .prose > ul li { padding-left: 18px; position: relative; }
 .prose > ul li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 3px; background: var(--accent); }
+.faq { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { padding: 13px 0; color: var(--ink); font-size: 1rem; font-weight: 600; }
+.faq p { padding-bottom: 16px; color: var(--muted); max-width: 70ch; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: langkah; padding: 8px 0; }
 .steps li { counter-increment: langkah; border-top: 3px solid var(--ink); padding-top: 14px; display: grid; gap: 8px; align-content: start; }
 .steps h2::before { content: counter(langkah) ". "; }

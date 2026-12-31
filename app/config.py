@@ -21,6 +21,10 @@ def _int(name: str, default: int, minimum: int = 1) -> int:
 class Settings:
     model_dir: Path = field(default_factory=lambda: Path(os.environ.get("MODEL_DIR") or ROOT / "models"))
     web_dir: Path = ROOT / "web"
+    # Alamat situs yang ditulis di peta situs, tautan utama, dan pratinjau tautan.
+    site_url: str = field(
+        default_factory=lambda: (os.environ.get("SITE_URL") or "https://visage.ketsarali.my.id").rstrip("/")
+    )
     max_upload_mb: int = field(default_factory=lambda: _int("MAX_UPLOAD_MB", 10))
     max_faces: int = field(default_factory=lambda: _int("MAX_FACES", 30))
     # Sisi terpanjang gambar saat mencari wajah. Atribut tetap dibaca dari gambar asli.

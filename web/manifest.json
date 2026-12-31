@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Kenali Wajah",
+  "short_name": "Kenali Wajah",
+  "description": "Baca usia, gender, ekspresi, dan nama dari kamera atau foto.",
+  "lang": "id",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101213",
+  "theme_color": "#101213",
+  "icons": [
+    { "src": "/img/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/ikon-penuh.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

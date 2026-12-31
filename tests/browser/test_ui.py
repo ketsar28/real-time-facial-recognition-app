@@ -91,7 +91,7 @@ def test_kamera_melacak_dan_mengenali_orang(page):
 
     page.click("#cam-shot")
     expect(page.locator("#photo-faces h3", has_text="Sari")).to_be_visible(timeout=15_000)
-    page.click('.tabs a[href="#kamera"]')
+    page.click('.tabs a[href="/"]')
     expect(page.locator("#cam-start")).to_be_visible()
     assert page.evaluate("document.querySelector('#cam-video').srcObject") is None
 
@@ -202,7 +202,7 @@ SEND = """async ([kind, name]) => {
 def test_foto_bisa_diseret_dan_ditempel_dari_halaman_mana_pun(page, kind):
     page.evaluate(SEND, [kind, "contoh-a"])
     expect(page.locator("#photo-faces .face")).to_have_count(1, timeout=15_000)
-    assert page.url.endswith("#foto")
+    assert page.url.endswith("/foto")
 
 
 def test_berkas_rusak_dan_foto_tanpa_wajah(page):
@@ -401,6 +401,46 @@ def test_ganti_kamera_berpindah_dan_kembali(browser, url):
             page.wait_for_timeout(100)
         assert (page.evaluate(used) == first) is expected_same
     chrome.close()
+
+
+def test_setiap_halaman_punya_alamat_dan_tombol_kembali(page):
+    page.click('.tabs a[href="/bandingkan"]')
+    expect(page.locator("#view-bandingkan")).to_be_visible()
+    assert page.url.endswith("/bandingkan")
+    page.click('.tabs a[href="/tentang"]')
+    expect(page).to_have_title("Cara kerja, batas, dan privasi | Kenali Wajah")
+    page.go_back()
+    expect(page.locator("#view-bandingkan")).to_be_visible()
+    page.reload()
+    expect(page.locator("#view-bandingkan")).to_be_visible()
+    expect(page.locator('.tabs a[aria-current="page"]')).to_have_text("Bandingkan")
+    page.goto("/#foto")  # tautan lama
+    expect(page.locator("#view-foto")).to_be_visible()
+    assert page.url.endswith("/foto")
+
+
+def test_tampilan_tetap_terbuka_tanpa_internet(page):
+    page.evaluate("navigator.serviceWorker.ready.then(() => true)")
+    page.context.set_offline(True)
+    page.goto("/foto")
+    expect(page.get_by_role("heading", name="Baca wajah dari foto")).to_be_visible()
+    page.context.set_offline(False)
+
+
+def test_beranda_beristirahat_saat_bingkai_diam(page):
+    """Penggambaran tidak boleh berjalan terus-menerus saat tidak ada yang berubah."""
+    page.wait_for_timeout(2500)
+    idle = page.evaluate(
+        """() => new Promise((done) => {
+            const canvas = document.querySelector("#hero-overlay").getContext("2d");
+            const clear = canvas.clearRect.bind(canvas);
+            let frames = 0, still = 0, last = 0;
+            canvas.clearRect = (...a) => (frames++, clear(...a));
+            const timer = setInterval(() => { if (frames === last) still++; last = frames; }, 100);
+            setTimeout(() => (clearInterval(timer), done(still)), 5000);
+        })"""
+    )
+    assert idle >= 8
 
 
 def test_nama_pemilik_ada_di_kaki_semua_halaman(page):

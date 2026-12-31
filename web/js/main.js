@@ -7,19 +7,23 @@ import { loadPeople } from "./people.js";
 import * as photos from "./photos.js";
 import * as saved from "./saved.js";
 
+// Sama dengan PAGES di app/pages.py. Setiap halaman punya alamat sendiri.
 const TITLES = {
-  kamera: "Kenali Wajah: baca wajah langsung dari kamera",
-  foto: "Baca wajah dari foto | Kenali Wajah",
-  bandingkan: "Bandingkan dua wajah | Kenali Wajah",
+  kamera: "Kenali Wajah: deteksi wajah, usia, dan ekspresi dari kamera",
+  foto: "Baca wajah dari foto: usia, gender, dan ekspresi | Kenali Wajah",
+  bandingkan: "Bandingkan dua wajah: apakah orang yang sama? | Kenali Wajah",
   tersimpan: "Wajah tersimpan | Kenali Wajah",
-  tentang: "Cara kerja dan privasi | Kenali Wajah",
+  tentang: "Cara kerja, batas, dan privasi | Kenali Wajah",
 };
+const pathOf = (name) => (name === "kamera" ? "/" : `/${name}`);
+const viewAt = (path) => Object.keys(TITLES).find((name) => pathOf(name) === path);
 let view = null;
 
 function route() {
-  const wanted = location.hash.slice(1);
-  if (wanted === "isi") return;
-  const next = TITLES[wanted] ? wanted : "kamera";
+  // Tautan lama memakai #foto dan sejenisnya, jadi tetap diterima lalu dirapikan.
+  const old = location.hash.slice(1);
+  if (TITLES[old]) history.replaceState(null, "", pathOf(old));
+  const next = viewAt(location.pathname) ?? "kamera";
   if (next === view) return;
   const first = view === null;
   view = next;
@@ -28,11 +32,16 @@ function route() {
   $("#isi").focus({ preventScroll: true });
 }
 
+function go(name) {
+  if (name !== view) history.pushState(null, "", pathOf(name));
+  route();
+}
+
 function open() {
   document.body.dataset.view = view;
   for (const name of Object.keys(TITLES)) $(`#view-${name}`).hidden = name !== view;
   for (const link of document.querySelectorAll(".tabs a")) {
-    if (link.hash === `#${view}`) link.setAttribute("aria-current", "page");
+    if (link.pathname === pathOf(view)) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   markTab();
@@ -75,13 +84,13 @@ function receiveFiles(files, target) {
   if (document.querySelector("dialog[open]")) return;
   if (view === "bandingkan") return compare.receive(files, target);
   if (view === "tersimpan") return saved.addFromPhoto(files[0]);
-  location.hash = "foto";
+  go("foto");
   photos.addPhotos(files);
 }
 
 camera.setup({
   shot: (file) => {
-    location.hash = "foto";
+    go("foto");
     photos.addPhotos([file]);
   },
 });
@@ -91,11 +100,19 @@ saved.setup();
 themeButton();
 listenForFiles(receiveFiles, (file) => {
   if (document.querySelector("dialog[open]")) return;
-  location.hash = "tersimpan";
+  go("tersimpan");
   saved.restore(file);
 });
 $("#contoh-api").textContent = `curl -F "file=@foto.jpg" ${location.origin}/api/analyze`;
 addEventListener("hashchange", route);
+addEventListener("popstate", route);
+addEventListener("click", (e) => {
+  const link = e.target.closest?.("a");
+  const name = link?.origin === location.origin && !link.hash && viewAt(link.pathname);
+  if (!name || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  go(name);
+});
 route();
 reveal();
 new ResizeObserver(markTab).observe($(".tabs"));
@@ -117,3 +134,4 @@ if (!calm() && matchMedia("(hover: hover)").matches)
   }, { passive: true });
 $("#tahun").textContent = new Date().getFullYear();
 loadPeople().catch((e) => toast(e.message));
+navigator.serviceWorker?.register("/sw.js").catch(() => {}); // aplikasinya tetap jalan tanpa ini

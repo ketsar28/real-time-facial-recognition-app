@@ -3,34 +3,77 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Kenali Wajah: baca wajah langsung dari kamera</title>
-    <meta name="description" content="Kenali wajah dari kamera atau foto: perkiraan usia, gender, ekspresi, dan nama orang yang sudah disimpan. Foto tidak disimpan di server." />
+    <title>Kenali Wajah</title>
+    <meta name="description" content="" />
     <meta name="author" content="Ketsar Ali" />
+    <link rel="canonical" href="" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Kenali Wajah" />
-    <meta property="og:description" content="Baca usia, gender, ekspresi, dan nama langsung dari kamera atau foto." />
-    <meta property="og:url" content="https://visage.ketsarali.my.id/" />
-    <meta property="og:image" content="https://visage.ketsarali.my.id/img/bagikan.jpg" />
-    <link rel="canonical" href="https://visage.ketsarali.my.id/" />
+    <meta property="og:site_name" content="Kenali Wajah" />
     <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content="" />
+    <meta property="og:description" content="" />
+    <meta property="og:url" content="" />
+    <meta property="og:image" content="SITUS/img/bagikan.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Wajah beberapa orang ditandai bingkai kuning di Kenali Wajah" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#eeeeea" />
     <link rel="icon" href="/img/ikon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/img/ikon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/img/ikon-180.png" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/css/app.css" />
+    <link rel="modulepreload" href="/js/api.js" />
+    <link rel="modulepreload" href="/js/backup.js" />
+    <link rel="modulepreload" href="/js/blur.js" />
+    <link rel="modulepreload" href="/js/camera.js" />
+    <link rel="modulepreload" href="/js/cards.js" />
+    <link rel="modulepreload" href="/js/compare.js" />
+    <link rel="modulepreload" href="/js/dom.js" />
+    <link rel="modulepreload" href="/js/draw.js" />
+    <link rel="modulepreload" href="/js/files.js" />
+    <link rel="modulepreload" href="/js/format.js" />
+    <link rel="modulepreload" href="/js/hero.js" />
+    <link rel="modulepreload" href="/js/motion.js" />
+    <link rel="modulepreload" href="/js/people.js" />
+    <link rel="modulepreload" href="/js/photos.js" />
+    <link rel="modulepreload" href="/js/sample.js" />
+    <link rel="modulepreload" href="/js/saved.js" />
+    <link rel="modulepreload" href="/js/story.js" />
+    <link rel="modulepreload" href="/js/tracker.js" />
     <script src="/js/theme.js"></script>
     <script type="module" src="/js/main.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Kenali Wajah",
+        "url": "SITUS/",
+        "image": "SITUS/img/bagikan.jpg",
+        "description": "Membaca wajah dari kamera atau foto: letak wajah, perkiraan usia dan gender, ekspresi, dan kecocokan dua wajah.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Semua, lewat browser",
+        "browserRequirements": "Memerlukan JavaScript dan kamera atau foto",
+        "inLanguage": "id",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
+        "author": { "@type": "Person", "name": "Ketsar Ali", "url": "https://ketsarali.netlify.app" }
+      }
+    </script>
   </head>
-  <body>
+  <body data-view="kamera">
     <a class="skip" href="#isi">Langsung ke isi</a>
     <header class="top">
-      <a class="brand" href="#kamera"><img src="/img/ikon.svg" width="28" height="28" alt="" />Kenali Wajah</a>
+      <a class="brand" href="/"><img src="/img/ikon.svg" width="28" height="28" alt="" />Kenali Wajah</a>
       <nav class="tabs" aria-label="Menu utama">
         <span class="tab-mark" id="tab-mark" aria-hidden="true"></span>
-        <a href="#kamera">Kamera</a>
-        <a href="#foto">Foto</a>
-        <a href="#bandingkan">Bandingkan</a>
-        <a href="#tersimpan">Tersimpan</a>
-        <a href="#tentang">Tentang</a>
+        <a href="/">Kamera</a>
+        <a href="/foto">Foto</a>
+        <a href="/bandingkan">Bandingkan</a>
+        <a href="/tersimpan">Tersimpan</a>
+        <a href="/tentang">Tentang</a>
       </nav>
       <button class="btn btn-quiet" id="tema" type="button">Mode gelap</button>
     </header>
@@ -40,7 +83,7 @@
 
       <section class="view view-wide" id="view-kamera" hidden>
         <div class="hero" id="cam-hero">
-          <img id="cam-idle" src="/img/contoh-kelompok.jpg" width="1600" height="1203" fetchpriority="high" alt="Contoh: tujuh awak stasiun luar angkasa, wajah mereka ditandai satu per satu" />
+          <img id="cam-idle" src="/img/contoh-kelompok.webp" width="1600" height="1203" fetchpriority="high" alt="Contoh: tujuh awak stasiun luar angkasa, wajah mereka ditandai satu per satu" />
           <canvas id="hero-overlay" aria-hidden="true"></canvas>
           <div class="hero-copy" id="hero-copy">
             <h1>Hadapkan wajah ke kamera, hasilnya langsung muncul</h1>
@@ -48,7 +91,7 @@
               <p>Usia, gender, dan ekspresi dibaca beberapa kali per detik. Orang yang sudah Anda simpan akan dipanggil dengan namanya.</p>
               <div class="row">
                 <button class="btn btn-main btn-big" id="cam-start" type="button">Nyalakan kamera</button>
-                <a class="btn btn-big btn-glass" href="#foto">Pakai foto</a>
+                <a class="btn btn-big btn-glass" href="/foto">Pakai foto</a>
                 <button class="btn btn-big btn-glass" id="cam-recap" type="button" hidden>Ringkasan sesi</button>
               </div>
               <p class="problem" id="cam-problem" role="alert" hidden></p>
@@ -105,7 +148,7 @@
             <h2>Sekarang giliran wajah Anda</h2>
             <div class="row">
               <button class="btn btn-ink btn-big" id="cam-start-end" type="button">Nyalakan kamera</button>
-              <a class="btn btn-big btn-line" href="#bandingkan">Bandingkan dua foto</a>
+              <a class="btn btn-big btn-line" href="/bandingkan">Bandingkan dua foto</a>
             </div>
           </div>
         </div>
@@ -120,7 +163,7 @@
               <span>atau seret ke halaman ini, atau tempel dengan Ctrl + V. Bisa beberapa foto sekaligus.</span>
             </button>
             <button class="sample" id="photo-sample" type="button">
-              <img src="/img/contoh-kelompok.jpg" width="1600" height="1203" alt="" loading="lazy" />
+              <img src="/img/contoh-kelompok.webp" width="1600" height="1203" alt="" loading="lazy" />
               <span>Coba dengan foto contoh</span>
             </button>
           </div>
@@ -168,11 +211,11 @@
         <p class="problem" id="cmp-problem" role="alert" hidden></p>
         <div class="pairs" id="cmp-samples">
           <button class="pair" type="button" data-pair="contoh-a,contoh-b">
-            <img src="/img/contoh-a.jpg" width="847" height="900" alt="" loading="lazy" /><img src="/img/contoh-b.jpg" width="653" height="692" alt="" loading="lazy" />
+            <img src="/img/kecil-a.webp" width="160" height="160" alt="" loading="lazy" /><img src="/img/kecil-b.webp" width="160" height="160" alt="" loading="lazy" />
             <span>Contoh: orang yang sama, beda 19 tahun</span>
           </button>
           <button class="pair" type="button" data-pair="contoh-a,contoh-c">
-            <img src="/img/contoh-a.jpg" width="847" height="900" alt="" loading="lazy" /><img src="/img/contoh-c.jpg" width="874" height="900" alt="" loading="lazy" />
+            <img src="/img/kecil-a.webp" width="160" height="160" alt="" loading="lazy" /><img src="/img/kecil-c.webp" width="160" height="160" alt="" loading="lazy" />
             <span>Contoh: dua orang berbeda</span>
           </button>
         </div>
@@ -214,7 +257,16 @@
         </ul>
 
         <h2 data-reveal>Privasi</h2>
-        <p>Foto dan gambar kamera dikirim ke server untuk dibaca, disimpan di memori selama proses, lalu dibuang. Lokasi yang menempel di foto dihapus di browser sebelum dikirim. Nama dan data wajah tersimpan hanya ada di browser ini dan bisa dihapus kapan saja di halaman <a href="#tersimpan">Tersimpan</a>.</p>
+        <p>Foto dan gambar kamera dikirim ke server untuk dibaca, disimpan di memori selama proses, lalu dibuang. Lokasi yang menempel di foto dihapus di browser sebelum dikirim. Nama dan data wajah tersimpan hanya ada di browser ini dan bisa dihapus kapan saja di halaman <a href="/tersimpan">Tersimpan</a>.</p>
+
+        <h2 data-reveal>Pertanyaan yang sering muncul</h2>
+        <div class="faq">
+          <details><summary>Apakah aplikasi ini gratis?</summary><p>Gratis, dan tidak perlu mendaftar.</p></details>
+          <details><summary>Apakah bisa dipakai di HP?</summary><p>Bisa. Buka alamatnya di browser HP, lalu izinkan kamera. Lewat menu browser, pilih "Tambahkan ke layar utama" supaya terbuka seperti aplikasi biasa.</p></details>
+          <details><summary>Kenapa usianya meleset?</summary><p>Usia dibaca dari penampilan di gambar itu saja. Cahaya, sudut wajah, riasan, dan kacamata ikut memengaruhinya. Foto yang terang dan menghadap depan biasanya lebih mendekati.</p></details>
+          <details><summary>Bagaimana cara menyamarkan wajah orang lain di foto?</summary><p>Buka fotonya di halaman <a href="/foto">Foto</a>, tekan "Samarkan wajah", pilih wajahnya, lalu unduh. Wajah di hasil unduhan diganti kotak-kotak warna dan foto aslinya tidak berubah.</p></details>
+          <details><summary>Bagaimana memindahkan wajah tersimpan ke perangkat lain?</summary><p>Di halaman <a href="/tersimpan">Tersimpan</a>, tekan "Unduh cadangan", lalu pulihkan berkasnya di perangkat yang baru. Berkas itu berisi data wajah, jadi jangan dibagikan sembarangan.</p></details>
+        </div>
 
         <h2 data-reveal>Untuk pengembang</h2>
         <p>Semua fitur tersedia lewat API. <a href="/api/docs">Buka dokumentasi API</a> atau lihat <a href="https://github.com/ketsar28/real-time-facial-recognition-app">kode sumbernya di GitHub</a>.</p>
@@ -225,7 +277,7 @@
 
     <footer class="foot">
       <p><strong>Kenali Wajah</strong> membaca wajah dari kamera dan foto. Hasilnya perkiraan.</p>
-      <nav aria-label="Tautan lain"><a href="#tentang">Cara kerja dan privasi</a><a href="/api/docs">API</a><a href="https://github.com/ketsar28/real-time-facial-recognition-app">Kode sumber</a></nav>
+      <nav aria-label="Tautan lain"><a href="/tentang">Cara kerja dan privasi</a><a href="/api/docs">API</a><a href="https://github.com/ketsar28/real-time-facial-recognition-app">Kode sumber</a></nav>
       <p class="foot-owner">© <span id="tahun">2026</span> <a href="https://ketsarali.netlify.app" rel="author">Ketsar Ali</a>. Hak cipta dilindungi.</p>
     </footer>
 

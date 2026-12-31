@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 import numpy as np
 from fastapi import FastAPI, File, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
@@ -19,6 +19,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app import engine as eng
+from app import pages
 from app.capacity import Busy, WorkQueue
 from app.config import settings
 from app.imageio import ImageError, load_bgr
@@ -34,7 +35,7 @@ from app.schemas import (
     face_out,
 )
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 log = logging.getLogger("wajah")
 
 
@@ -99,7 +100,7 @@ class SecurityHeaders:
         elif path.startswith("/fonts/"):
             cache = "public, max-age=31536000, immutable"
         elif path.startswith("/img/"):
-            cache = "public, max-age=86400"
+            cache = "public, max-age=2592000"
         else:
             cache = "no-cache"  # boleh disimpan, tetapi selalu ditanyakan dulu ke server
         extra = {
@@ -284,6 +285,31 @@ async def compare(
 @app.get("/api/compare", include_in_schema=False)
 async def post_only() -> None:
     raise ApiError(405, "method_not_allowed", "Kirim fotonya dengan metode POST. Contohnya ada di /api/docs.")
+
+
+@app.get("/api/{rest:path}", include_in_schema=False)
+async def unknown_api(rest: str) -> None:
+    raise HTTPException(404)  # tanpa ini, alamat API yang salah dijawab dengan halaman HTML
+
+
+def add_page(path: str, html: str) -> None:
+    @app.api_route(path, methods=["GET", "HEAD"], include_in_schema=False)
+    async def page() -> HTMLResponse:
+        return HTMLResponse(html)
+
+
+for page_path, page_html in pages.render_all(settings.web_dir, settings.site_url).items():
+    add_page(page_path, page_html)
+
+
+@app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
+async def robots() -> PlainTextResponse:
+    return PlainTextResponse(pages.robots(settings.site_url))
+
+
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+async def sitemap() -> Response:
+    return Response(pages.sitemap(settings.site_url), media_type="application/xml")
 
 
 app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
