@@ -307,7 +307,7 @@ def test_cadangan_dipulihkan_setelah_data_dihapus(page):
     expect(page.locator("#photo-faces .face-title")).to_contain_text("Kemiripan 0,71")
 
 
-def test_wajah_yang_disamarkan_tidak_terbaca_lagi(page):
+def test_wajah_yang_disamarkan_tidak_terbaca_lagi(page, url):
     add_person(page, "contoh-a.jpg", "Sari")
     page.evaluate("location.hash = 'foto'")
     page.click("#photo-sample")
@@ -320,7 +320,7 @@ def test_wajah_yang_disamarkan_tidak_terbaca_lagi(page):
     def saved_faces():
         with page.expect_download() as info:
             dialog.get_by_role("button", name="Unduh foto").click()
-        with httpx.Client(base_url=page.url.split("#")[0]) as client:
+        with httpx.Client(base_url=url) as client:
             reply = client.post("/api/analyze?mode=detect", files={"file": info.value.path().read_bytes()})
         assert reply.status_code == 200
         return reply.json()["faces"]
