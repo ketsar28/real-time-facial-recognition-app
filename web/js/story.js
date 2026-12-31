@@ -193,7 +193,7 @@ const redraw = () => {
 export function setup() {
   addEventListener("scroll", wake, { passive: true });
   new ResizeObserver(redraw).observe(canvas);
-  // Fotonya baru dimuat saat adegannya hampir terlihat.
+  // Fotonya baru dimuat saat pengunjung mulai menggulir.
   const near = new IntersectionObserver(
     async ([entry]) => {
       if (!entry.isIntersecting) return;
@@ -205,7 +205,7 @@ export function setup() {
         root.classList.add("no-picture"); // tulisannya tetap bisa dibaca
       }
     },
-    { rootMargin: "60% 0px" },
+    { rootMargin: "-8px 0px" },
   );
   near.observe(root);
 }

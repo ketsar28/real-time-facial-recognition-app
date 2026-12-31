@@ -6,7 +6,7 @@ import { calm, clamp, ease, loop, mix } from "./motion.js";
 import { GROUP } from "./sample.js";
 
 const SWEEP = 1500; // lama sapuan pertama
-const STAY = 2300; // lama singgah di satu wajah
+const STAY = 3400; // lama singgah di satu wajah
 const FACES = { top: 179, bottom: 615, left: 194, right: 1408 }; // daerah berisi wajah di foto
 
 const root = $("#cam-hero");
@@ -20,6 +20,7 @@ let since = 0;
 let held = false;
 let onScreen = true;
 let running = false;
+let rest = 0; // jeda sampai pindah ke wajah berikutnya
 let last = 0;
 let base = null;
 const view = { x: 0, y: 0, scale: 0 };
@@ -50,6 +51,7 @@ function aim() {
 }
 
 function draw(now) {
+  clearTimeout(rest);
   if (!running || !onScreen) return false;
   if (!base) measure();
   const elapsed = Math.min(60, now - last);
@@ -61,9 +63,9 @@ function draw(now) {
     since = now;
   }
   const goal = aim();
-  const k = view.scale && !calm() ? 1 - Math.exp(-elapsed / 520) : 1;
-  for (const key of ["x", "y", "scale"]) view[key] = mix(view[key], goal[key], k);
-  image.style.transform = `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})`;
+  const k = view.scale && !calm() ? 1 - Math.exp(-elapsed / 230) : 1;
+  const arrived = Math.hypot(goal.x - view.x, goal.y - view.y) < 0.3;
+  for (const key of ["x", "y", "scale"]) view[key] = arrived ? goal[key] : mix(view[key], goal[key], k);
 
   const ctx = fitCanvas(overlay);
   const sweep = calm() ? 2 : age / SWEEP;
@@ -83,7 +85,13 @@ function draw(now) {
   });
   drawFaces(ctx, faces, { scale: view.scale, font: 15 });
   if (sweep < 1) drawSweep(ctx, overlay.clientWidth, overlay.clientHeight, sweep);
+  // Diubah paling akhir, supaya browser tidak menghitung ulang tata letak di tengah penggambaran.
+  image.style.transform = `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})`;
   if (calm()) return false;
+  // Begitu semuanya diam, penggambaran berhenti sampai waktunya pindah wajah.
+  if (!arrived || age < SWEEP + 500 || locks.some((lock) => lock < 1)) return true;
+  if (!held) rest = setTimeout(wake, Math.max(0, STAY - (now - since)) + 20);
+  return false;
 }
 const wake = loop(draw);
 
@@ -107,7 +115,10 @@ export function setup() {
   };
   root.addEventListener("pointermove", pick, { passive: true });
   root.addEventListener("pointerdown", pick, { passive: true });
-  root.addEventListener("pointerleave", () => (held = false));
+  root.addEventListener("pointerleave", () => {
+    held = false;
+    wake();
+  });
   new ResizeObserver(() => {
     if (!root.clientWidth) return;
     measure();
