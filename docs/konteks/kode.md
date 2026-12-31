@@ -1,0 +1,60 @@
+# Kode
+
+Tugas tiap berkas ada di [arsitektur.md](../arsitektur.md#tugas-tiap-berkas). Di sini hanya pola yang harus diikuti dan hal yang mudah salah.
+
+## Pola di server
+
+- **Pengaturan** lewat `Settings` di `app/config.py`. Setiap pengaturan baru punya nilai bawaan yang aman dan ditulis di [PANDUAN bagian 4](../PANDUAN.md#4-pengaturan).
+- **Pekerjaan berat** masuk antrean: `await run_in_threadpool(request.app.state.queue.run, work)`. Jangan menjalankan model langsung di fungsi `async`, karena seluruh server ikut berhenti.
+- **Galat untuk pengguna** memakai `ApiError(status, kode, pesan)`. Pesannya kalimat Indonesia yang memberi tahu harus berbuat apa.
+- **Bentuk jawaban** didefinisikan di `app/schemas.py`, supaya `/api/docs` selalu sesuai.
+- **Foto** selalu dibuka lewat `load_bgr`. Jangan memakai `cv2.imread` atau `Image.open` langsung, karena pemeriksaan ukuran dan arah foto ada di sana.
+- Objek deteksi dan pencocokan OpenCV menyimpan keadaan, jadi pemakaiannya dijaga `Lock`.
+
+## Pola di antarmuka
+
+- Tidak ada framework dan tidak ada langkah build. Berkas di `web/` langsung dipakai browser.
+- Elemen dibuat dengan `h()` dari `dom.js`. Jangan memakai `innerHTML`.
+- `Content-Security-Policy` melarang gaya dan skrip yang ditulis langsung di HTML. Gaya dinamis dipasang lewat `css: { ... }` di `h()`. Skrip, font, dan gambar dari situs lain juga ditolak.
+- Dialog memakai `openDialog`, `askName`, dan `confirmAction`. Pesan singkat memakai `toast`.
+- Tindakan yang tidak bisa dibatalkan harus lewat `confirmAction`.
+- Setiap halaman punya satu berkas dan satu fungsi `setup()` yang dipanggil `main.js`.
+- Permintaan ke server hanya lewat `api.js`.
+
+## Bentuk data tersimpan
+
+IndexedDB `kenali-wajah` versi 1, dengan satu penyimpanan bernama `orang`:
+
+```js
+{
+  id: "uuid",
+  name: "Nama",
+  samples: [{ embedding: [/* 128 angka */], thumb: "data:image/jpeg;base64,..." }], // paling banyak 5
+}
+```
+
+Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama di `onupgradeneeded`. Jangan menghapus data pengguna. Pilihan tema disimpan di `localStorage` dengan kunci `tema`.
+
+## Yang harus diubah bersamaan
+
+| Kalau mengubah | Ubah juga |
+| --- | --- |
+| Batas pencocokan atau daftar ekspresi di `engine.py` | `web/js/format.js`. Test akan gagal kalau berbeda |
+| `web/img/contoh-kelompok.jpg` | `web/js/sample.js`, test yang mengharapkan tujuh wajah, dan kedua workflow GitHub |
+| `VERSION` di `app/main.py` | Tanda git `vX.Y.Z` saat merilis |
+| Alamat API baru yang menerima lebih dari satu foto | Batas ukuran di kelas `BodyLimit` dan `client_max_body_size` di nginx |
+| Halaman baru | `TITLES` di `main.js`, menu di `index.html`, dan test lebar halaman |
+| `infra/compose.yaml` | Salin ke server, karena rilis tidak mengirimnya otomatis |
+
+## Jebakan yang pernah terjadi
+
+| Gejala | Penyebab | Yang dilakukan sekarang |
+| --- | --- | --- |
+| Versi lama mati setelah pemasangan ulang | OpenCV 5 membuang Haar Cascade dan model Caffe, dan versinya tidak dikunci | Semua versi dikunci |
+| Ekspresi salah tanpa galat | Masukan FER+ dibagi 255 | Dikirim 0 sampai 255 |
+| 7 orang terhitung 13 di kamera | Wajah bergerak dianggap orang baru | Pelacak memperkirakan gerakan |
+| Klik "Simpan nama" hilang | Kartu dibuat ulang saat tombol sedang ditekan | Pembaruan ditunda selama tombol ditekan, dan fokus keyboard dikembalikan |
+| Bingkai tertinggal di server | `WORK_CONCURRENCY` bernilai 1 | Diisi 2 |
+| Kamera tidak menyala di HP lewat alamat IP | Browser hanya mengizinkan `https` dan `localhost` | Dicoba di versi yang sudah dideploy |
+| Teks tombol mengecil | Penulisan singkat `font` di CSS tidak sah | `font-family`, `font-size`, dan lainnya ditulis terpisah |
+| Pesan `setPreferableTarget` di terminal | Bawaan OpenCV 5 | Diabaikan |
