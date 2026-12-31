@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { EMOTIONS, MATCH, MAYBE, ageText, csvCell, genderText, noteText, recognize, similarity, toCsv, topEmotions } from "../../web/js/format.js";
+import { EMOTIONS, MATCH, MAYBE, ageText, csvCell, genderText, noteText, recognize, saveHint, similarity, toCsv, topEmotions } from "../../web/js/format.js";
 
 test("batas dan daftar ekspresi sama dengan yang dipakai server", () => {
   const engine = readFileSync(new URL("../../app/engine.py", import.meta.url), "utf8");
@@ -36,6 +36,11 @@ test("teks usia, gender, dan catatan", () => {
   assert.equal(genderText({ label: "wanita", confidence: 0.6 }), "wanita, kurang yakin");
   assert.equal(noteText([]), "");
   assert.match(noteText(["kecil", "menoleh"]), /terlalu kecil dan wajahnya menoleh/);
+});
+
+test("menyimpan wajah yang kurang jelas diberi peringatan", () => {
+  assert.match(saveHint([]), /orangnya setuju/);
+  assert.match(saveHint(["kecil"]), /terlalu kecil.*foto lain/);
 });
 
 test("ekspresi diurutkan dari yang terbesar", () => {

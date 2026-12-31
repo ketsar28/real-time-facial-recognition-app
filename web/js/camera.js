@@ -3,7 +3,7 @@ import { faceCard } from "./cards.js";
 import { $, askName, h, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
 import { canvasBlob } from "./files.js";
-import { EMOTIONS, ageShort, percent, recognize } from "./format.js";
+import { EMOTIONS, ageShort, percent, recognize, saveHint } from "./format.js";
 import * as hero from "./hero.js";
 import { calm, clamp, ease, loop, transition } from "./motion.js";
 import { addSample, people } from "./people.js";
@@ -226,7 +226,7 @@ async function save(track) {
     const thumb = faceThumb(shot, face.box);
     const name = await askName({
       title: "Simpan nama wajah ini", preview: thumb, names: people().map((p) => p.name),
-      hint: "Disimpan di browser ini saja. Pastikan orangnya setuju.",
+      hint: saveHint(face.notes),
     });
     if (!name) return;
     const { added } = await addSample(name, face.embedding, thumb);

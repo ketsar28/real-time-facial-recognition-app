@@ -28,6 +28,12 @@ export function noteText(notes) {
   return notes.length ? `Hasil bisa meleset karena ${notes.map((n) => text[n]).join(" dan ")}.` : "";
 }
 
+/** Keterangan di jendela "Simpan nama". Contoh yang kurang jelas membuat orangnya sulit dikenali. */
+export const saveHint = (notes = []) =>
+  notes.length
+    ? `${noteText(notes).replace("Hasil", "Pengenalan")} Lebih baik pakai foto lain yang lebih jelas.`
+    : "Disimpan di browser ini saja. Pastikan orangnya setuju.";
+
 export const topEmotions = (scores, count = 3) =>
   Object.entries(scores)
     .sort((a, b) => b[1] - a[1])

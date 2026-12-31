@@ -3,7 +3,7 @@ import { faceCard } from "./cards.js";
 import { $, askName, h, openDialog, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
 import { download, fetchSample, loadImage, pickFiles, preparePhoto } from "./files.js";
-import { ageShort, recognize, toCsv } from "./format.js";
+import { ageShort, recognize, saveHint, toCsv } from "./format.js";
 import { calm, ease, loop } from "./motion.js";
 import { addSample, onPeople, people } from "./people.js";
 
@@ -159,7 +159,7 @@ function render() {
 async function save(face) {
   const name = await askName({
     title: "Simpan nama wajah ini", preview: face.thumb, names: people().map((p) => p.name),
-    hint: "Disimpan di browser ini saja. Pastikan orangnya setuju.",
+    hint: saveHint(face.notes),
   });
   if (!name) return;
   try {
