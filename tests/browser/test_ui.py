@@ -9,6 +9,7 @@ import threading
 import time
 
 import cv2
+import httpx
 import pytest
 import uvicorn
 from PIL import Image
@@ -304,6 +305,34 @@ def test_cadangan_dipulihkan_setelah_data_dihapus(page):
     page.evaluate(SEND, ["drop", "contoh-b"])
     expect(page.locator("#photo-faces h3")).to_have_text("Sari", timeout=15_000)
     expect(page.locator("#photo-faces .face-title")).to_contain_text("Kemiripan 0,71")
+
+
+def test_wajah_yang_disamarkan_tidak_terbaca_lagi(page):
+    add_person(page, "contoh-a.jpg", "Sari")
+    page.evaluate("location.hash = 'foto'")
+    page.click("#photo-sample")
+    expect(page.locator("#photo-faces .face")).to_have_count(7, timeout=15_000)
+    page.click("#photo-blur")
+    dialog = page.locator("dialog")
+    faces = dialog.locator(".pick-row button")
+    expect(dialog.locator('.pick-row [aria-pressed="true"]')).to_have_count(7)
+
+    def saved_faces():
+        with page.expect_download() as info:
+            dialog.get_by_role("button", name="Unduh foto").click()
+        with httpx.Client(base_url=page.url.split("#")[0]) as client:
+            reply = client.post("/api/analyze?mode=detect", files={"file": info.value.path().read_bytes()})
+        assert reply.status_code == 200
+        return reply.json()["faces"]
+
+    assert saved_faces() == []
+    faces.nth(2).click()
+    assert len(saved_faces()) == 1
+    for i in (0, 1, 3, 4, 5, 6):
+        faces.nth(i).click()
+    expect(dialog.get_by_role("button", name="Unduh foto")).to_be_disabled()
+    dialog.get_by_role("button", name="Semua wajah").click()
+    expect(dialog.locator('.pick-row [aria-pressed="true"]')).to_have_count(7)
 
 
 def test_nama_pemilik_ada_di_kaki_semua_halaman(page):

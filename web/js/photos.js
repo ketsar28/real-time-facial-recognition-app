@@ -1,4 +1,5 @@
 import { analyze } from "./api.js";
+import { openBlur } from "./blur.js";
 import { faceCard } from "./cards.js";
 import { $, askName, h, openDialog, toast } from "./dom.js";
 import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
@@ -126,7 +127,7 @@ function render() {
   const problem = $("#photo-problem");
   problem.textContent = error || (faces?.length === 0 ? "Coba foto yang lebih terang, dengan wajah menghadap depan dan tidak terlalu kecil." : "");
   problem.hidden = !problem.textContent;
-  $("#photo-save").disabled = $("#photo-csv").disabled = !faces?.length;
+  $("#photo-save").disabled = $("#photo-blur").disabled = $("#photo-csv").disabled = !faces?.length;
 
   $("#photo-faces").replaceChildren(
     ...(faces ?? []).map((face, i) =>
@@ -234,6 +235,7 @@ export function setup() {
   $("#photo-replace").addEventListener("click", replaceCurrent);
   $("#photo-remove").addEventListener("click", () => remove(current));
   $("#photo-save").addEventListener("click", () => saveImage(current));
+  $("#photo-blur").addEventListener("click", () => openBlur(current));
   $("#photo-csv").addEventListener("click", saveCsv);
   image.addEventListener("load", animate);
   new ResizeObserver(() => paint()).observe(image);
