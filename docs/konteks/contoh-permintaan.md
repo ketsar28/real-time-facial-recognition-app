@@ -4,7 +4,7 @@ Salin salah satu, ganti bagian berhuruf besar, lalu kirim ke orang yang mengerja
 
 ## Pembuka
 
-Selalu ditaruh di awal percakapan baru:
+Selalu ditaruh di awal:
 
 > Baca `docs/konteks/README.md`, `aturan.md`, dan `status.md`, lalu berkas lain di folder itu yang sesuai dengan pekerjaannya. Ikuti aturannya. Sebelum mulai, sebutkan dalam beberapa kalimat apa yang akan diubah dan berkas mana saja.
 
@@ -32,9 +32,9 @@ Selalu ditaruh di awal percakapan baru:
 
 > Rilis versi **NOMOR** dengan mengikuti "Merilis" di `resep.md`. Setelah itu periksa `/api/health`, foto contoh, dan situs lain di server yang sama. Kalau ada yang tidak normal, kembalikan ke versi sebelumnya dan laporkan.
 
-## Menutup percakapan
+## Menutup pekerjaan
 
-> Perbarui `docs/konteks/status.md` dengan yang sudah selesai, yang belum diuji, dan langkah berikutnya, supaya percakapan baru bisa melanjutkan.
+> Perbarui `docs/konteks/status.md` dengan yang sudah selesai, yang belum diuji, dan langkah berikutnya, supaya mudah dilanjutkan.
 
 ## Supaya hasilnya bagus
 
