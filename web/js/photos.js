@@ -6,13 +6,15 @@ import { drawFaces, drawSweep, faceThumb, fitCanvas } from "./draw.js";
 import { download, loadImage, pickFiles, preparePhoto } from "./files.js";
 import { ageShort, identity, recognize, saveHint, toCsv } from "./format.js";
 import { GROUPS, PORTRAITS, chooseSample, openSamples, shuffled, tiles, whenOnline } from "./gallery.js";
-import { calm, ease, loop } from "./motion.js";
+import { calm, clamp, ease, loop } from "./motion.js";
 import { addSample, onPeople, people } from "./people.js";
+import { byTouch, swipe } from "./touch.js";
 
 const MAX_PHOTOS = 20;
 const photos = []; // { name, blob, url, width, height, state, faces, error, image }
 let current = null;
 let highlighted = null;
+let shownPhotos = []; // foto yang tampil di deretan bawah
 let only = null; // nama orang yang fotonya sedang disaring
 let queue = Promise.resolve();
 
@@ -126,6 +128,7 @@ function renderFilter() {
   $("#photo-people").replaceChildren(...(found.length ? [option(null, "Semua foto"), ...found.map(([name, n]) => option(name, `${name}, ${n} foto`))] : []));
   const shown = only ? photos.filter((p) => p.faces?.some((f) => f.name === only)) : photos;
   if (current && !shown.includes(current)) current = shown[0];
+  shownPhotos = shown;
   return shown;
 }
 
@@ -142,7 +145,44 @@ function renderStrip(shown) {
     add("Tambah foto", () => pickFiles(true, addPhotos));
     add("Foto contoh", () => chooseSample(addPhotos));
   }
-  $("#photo-strip").replaceChildren(...strip);
+  const row = $("#photo-strip");
+  row.replaceChildren(...strip);
+  const at = $("[aria-current]", row);
+  if (at) row.scrollLeft = clamp(row.scrollLeft, at.offsetLeft + at.offsetWidth - row.clientWidth, at.offsetLeft);
+}
+
+/** Terangkan satu wajah di foto dan redupkan yang lain. `null` untuk menerangkan semuanya. */
+function highlight(index) {
+  if (index === highlighted) return;
+  highlighted = index;
+  [...$("#photo-faces").children].forEach((card, i) => card.classList.toggle("on", i === index));
+  paint();
+}
+
+/** Tanpa kursor, wajah yang diterangkan mengikuti kartu yang sedang dibaca di bawah foto. */
+const follow = loop(() => {
+  const list = $("#photo-faces");
+  if (!list.clientHeight) return false;
+  // Di HP miring daftarnya bergulir sendiri. Tingginya saja tidak cukup jadi tanda, karena kartu yang sedang naik menambahnya.
+  const inside = getComputedStyle(list).maxHeight === "none" ? 0 : list.scrollHeight - list.clientHeight;
+  const area = list.getBoundingClientRect();
+  const stage = $("#photo-stage").getBoundingClientRect();
+  const line = inside > 1 ? area.top + (area.height * list.scrollTop) / inside : stage.bottom + 72;
+  const moved = inside > 1 ? list.scrollTop > 0 : scrollY > 0;
+  const index = moved ? [...list.children].findLastIndex((card) => card.getBoundingClientRect().top < line) : -1;
+  highlight(index < 0 ? null : index);
+  return false;
+});
+
+/** Pindah ke foto di sebelahnya, dengan foto baru masuk dari arah geseran. */
+function step(by) {
+  const next = shownPhotos[shownPhotos.indexOf(current) + by];
+  if (!next) return;
+  current = next;
+  render();
+  if (calm()) return;
+  for (const layer of [image, overlay])
+    layer.animate([{ opacity: 0, translate: `${by * 90}px 0` }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
 }
 
 function render() {
@@ -176,10 +216,7 @@ function render() {
         number: i + 1,
         enter: fresh ? i : undefined,
         onsave: () => save(face),
-        onhover: (on) => {
-          highlighted = on ? i : null;
-          paint();
-        },
+        onhover: (on) => highlight(on ? i : null),
       }),
     ),
   );
@@ -187,6 +224,7 @@ function render() {
   if (working && !sweepAt) sweepAt = performance.now();
   if (!working) sweepAt = 0;
   animate();
+  if (byTouch.matches) follow(); // kartunya baru dibuat ulang
 }
 
 async function save(face) {
@@ -263,7 +301,16 @@ export function setup() {
   $("#photo-sample").addEventListener("click", () => start([{ file: "contoh-kelompok.jpg" }]));
   $("#photo-random").addEventListener("click", () => start(shuffled(PORTRAITS, 4)));
   whenOnline(() => $("#photo-gallery").replaceChildren(...tiles([...GROUPS, ...PORTRAITS], (sample) => start([sample]))));
-  $("#photo-stage").addEventListener("click", enlarge);
+  const stage = $("#photo-stage");
+  stage.addEventListener("click", enlarge);
+  swipe(stage, {
+    move: (far) => shownPhotos.length > 1 && stage.style.setProperty("--drag", `${far}px`),
+    end: (by) => {
+      stage.style.removeProperty("--drag");
+      if (by) step(by);
+    },
+  });
+  if (byTouch.matches) addEventListener("scroll", follow, { passive: true, capture: true }); // termasuk gulir di dalam daftar
   $("#photo-replace").addEventListener("click", replaceCurrent);
   $("#photo-remove").addEventListener("click", () => remove(current));
   $("#photo-save").addEventListener("click", () => saveImage(current));
