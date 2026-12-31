@@ -9,7 +9,7 @@ Semua jawaban berbentuk JSON. Tidak perlu kunci atau login. Dokumentasi yang bis
 | `GET` | `/api/info` | Batas, daftar ekspresi, dan model yang dipakai |
 | `GET` | `/api/health` | Memeriksa server |
 
-Foto dikirim sebagai `multipart/form-data`. Format yang diterima: JPG, PNG, WebP, dan BMP, paling besar 10 MB dan 40 megapiksel.
+Foto dikirim sebagai `multipart/form-data`. Format yang diterima: JPG, PNG, WebP, dan BMP, paling besar 10 MB dan 25 megapiksel (WebP 12 megapiksel), dengan sisi terpanjang 16.000 piksel.
 
 ## POST /api/analyze
 
