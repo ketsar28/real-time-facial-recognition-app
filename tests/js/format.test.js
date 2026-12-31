@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { EMOTIONS, MATCH, MAYBE, ageText, csvCell, genderText, noteText, recognize, saveHint, similarity, toCsv, topEmotions } from "../../web/js/format.js";
+import { EMOTIONS, MATCH, MAYBE, MODEL, ageText, csvCell, genderText, noteText, recognize, saveHint, similarity, toCsv, topEmotions } from "../../web/js/format.js";
 
 test("batas dan daftar ekspresi sama dengan yang dipakai server", () => {
   const engine = readFileSync(new URL("../../app/engine.py", import.meta.url), "utf8");
@@ -27,6 +27,13 @@ test("pengenalan memilih yang paling mirip dan menolak yang di bawah batas", () 
   assert.equal(recognize([-1, -1], people), null);
   assert.equal(recognize(null, people), null);
   assert.equal(recognize([1, 0], []), null);
+});
+
+test("contoh dari model lain dilewati, data lama tanpa penanda tetap dikenali", () => {
+  const person = (sample) => [{ id: "1", name: "Sari", samples: [sample] }];
+  assert.equal(recognize([1, 0], person({ embedding: [1, 0] })).name, "Sari");
+  assert.equal(recognize([1, 0], person({ embedding: [1, 0], model: MODEL })).name, "Sari");
+  assert.equal(recognize([1, 0], person({ embedding: [1, 0], model: "lain" })), null);
 });
 
 test("teks usia, gender, dan catatan", () => {

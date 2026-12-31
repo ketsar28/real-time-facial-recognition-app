@@ -12,6 +12,7 @@ export const EMOTIONS = {
 
 export const MATCH = 0.46;
 export const MAYBE = 0.363;
+export const MODEL = "sface-2021dec"; // sidik wajah dari model lain tidak bisa dibandingkan
 const SURE_GENDER = 0.75;
 
 export const percent = (value) => `${Math.round(value * 100)}%`;
@@ -55,6 +56,7 @@ export function recognize(embedding, people) {
   let best = null;
   for (const person of people) {
     for (const sample of person.samples) {
+      if ((sample.model ?? MODEL) !== MODEL) continue;
       const score = similarity(embedding, sample.embedding);
       if (!best || score > best.score) best = { id: person.id, name: person.name, score };
     }

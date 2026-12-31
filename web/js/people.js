@@ -1,3 +1,5 @@
+import { MODEL } from "./format.js";
+
 // Wajah tersimpan. Datanya hanya ada di browser ini (IndexedDB), tidak pernah disimpan server.
 const MAX_SAMPLES = 5;
 let database;
@@ -37,7 +39,9 @@ export const loadPeople = refresh;
 export async function addSample(name, embedding, thumb) {
   const known = cache.find((p) => p.name.toLowerCase() === name.toLowerCase());
   const person = known ?? { id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, name, samples: [] };
-  const samples = [...person.samples, { embedding, thumb }].slice(-MAX_SAMPLES);
+  // Tanpa izin ini browser boleh menghapus data saat ruangnya habis.
+  if (!cache.length) navigator.storage?.persist?.().catch(() => {});
+  const samples = [...person.samples, { embedding, thumb, model: MODEL }].slice(-MAX_SAMPLES);
   await run("readwrite", (store) => store.put({ ...person, samples }));
   await refresh();
   return { added: Boolean(known), count: samples.length };
