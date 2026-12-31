@@ -565,3 +565,149 @@ def test_hasil_muat_di_layar_kecil(page, size):
 def test_dokumentasi_api_tampil_dengan_aturan_skrip_yang_ketat(page):
     page.goto("/api/docs")
     expect(page.locator(".opblock-post")).to_have_count(2, timeout=20_000)
+
+
+@pytest.fixture
+def phone(browser, url):
+    """Buka HP tiruan dengan layar sentuh. Pilihan lain diteruskan ke Playwright."""
+    opened = []
+
+    def start(path="/", size=(390, 664), **more):
+        context = browser.new_context(
+            viewport={"width": size[0], "height": size[1]},
+            is_mobile=True,
+            has_touch=True,
+            base_url=url,
+            **more,
+        )
+        page = context.new_page()
+        problems: list[str] = []
+        page.on("pageerror", lambda e: problems.append(str(e)))
+        page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
+        opened.append((context, problems))
+        page.goto(path)
+        return page
+
+    yield start
+    for context, problems in opened:
+        context.close()
+        assert problems == []
+
+
+def drag(page, start, end):
+    """Geser satu jari dari `start` ke `end`."""
+    finger = page.context.new_cdp_session(page)
+
+    def send(kind, points):
+        finger.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+
+    send("touchStart", [{"x": start[0], "y": start[1]}])
+    for i in range(1, 9):
+        x, y = (a + (b - a) * i / 8 for a, b in zip(start, end, strict=True))
+        send("touchMove", [{"x": x, "y": y}])
+    send("touchEnd", [])
+
+
+def wait_until(page, expression, message):
+    deadline = time.monotonic() + 5
+    while not page.evaluate(expression):
+        assert time.monotonic() < deadline, message
+        page.wait_for_timeout(50)
+
+
+def test_hp_beranda_digeser_ke_wajah_lain_dan_tetap_bisa_digulir(phone):
+    page = phone()
+    wait_painted(page, "#hero-overlay")
+    shift = "new DOMMatrix(document.querySelector('#cam-idle').style.transform).e"
+    drag(page, (120, 200), (320, 205))  # ke ujung kiri foto dulu
+    page.wait_for_timeout(1000)
+    before = page.evaluate(shift)
+    for _ in range(3):
+        drag(page, (320, 200), (120, 205))
+    wait_until(page, f"{shift} < {before - 60}", "foto tidak berpindah ke wajah di sebelahnya")
+    drag(page, (200, 400), (200, 150))
+    wait_until(page, "scrollY > 100", "beranda tidak bisa digulir")
+
+
+def test_hp_yang_di_tengah_layar_ikut_bergerak(phone):
+    page = phone("/bandingkan")
+    pairs = page.locator("#cmp-samples .pair")
+    expect(pairs).to_have_count(9)
+    pairs.nth(4).evaluate("(e) => e.scrollIntoView({ block: 'center' })")
+    expect(pairs.nth(4)).to_have_class("pair near")
+    expect(pairs.nth(8)).to_have_class("pair")
+    pairs.nth(8).evaluate("(e) => e.scrollIntoView({ block: 'center' })")
+    expect(pairs.nth(4)).to_have_class("pair")
+
+    page.goto("/foto")
+    expect(page.locator("#photo-pick")).to_have_class("drop drop-dark near")
+    expect(page.locator("#photo-pick .by-touch")).to_be_visible()
+    expect(page.locator("#photo-pick .by-mouse")).to_be_hidden()
+
+
+def test_efek_tengah_layar_hanya_untuk_layar_sentuh_yang_boleh_bergerak(page, phone):
+    page.goto("/foto")
+    expect(page.locator("#photo-pick .by-mouse")).to_be_visible()
+    calm = phone("/foto", reduced_motion="reduce")
+    for shown in (page, calm):
+        shown.wait_for_timeout(500)
+        assert shown.locator(".near").count() == 0
+
+
+@pytest.mark.parametrize("size", [(390, 664), (320, 568), (844, 390)], ids=lambda s: f"{s[0]}x{s[1]}")
+def test_hp_sorotan_wajah_mengikuti_kartu_yang_dibaca(phone, size):
+    page = phone("/foto", size)
+    page.tap("#photo-sample")
+    cards = page.locator("#photo-faces .face")
+    expect(cards).to_have_count(7, timeout=30_000)
+    lit = page.locator("#photo-faces .on")
+    expect(lit).to_have_count(0)
+    assert_fits(page, "hasil foto")
+    # HP tegak menggulir halamannya, HP miring menggulir daftarnya.
+    down = """(part) => {
+        const list = document.querySelector("#photo-faces");
+        const inside = list.scrollHeight - list.clientHeight;
+        if (getComputedStyle(list).maxHeight !== "none") list.scrollTop = inside * part;
+        else scrollTo(0, scrollY + list.getBoundingClientRect().top - 330 + list.offsetHeight * part);
+    }"""
+    page.evaluate(down, 0.5)
+    expect(lit).to_have_count(1)
+    first = lit.locator("h3").inner_text()
+    expect(page.locator("#photo-stage")).to_be_in_viewport(ratio=0.95)
+    page.evaluate(down, 0.95)
+    expect(lit.locator("h3")).not_to_have_text(first)
+    expect(page.locator("#photo-stage")).to_be_in_viewport(ratio=0.95)
+    page.evaluate("document.querySelector('#photo-faces').scrollTop = 0; scrollTo(0, 0)")
+    expect(lit).to_have_count(0)
+
+
+def test_hp_sorotan_benar_walau_langsung_digulir_atau_kartunya_diketuk(phone):
+    """Digulir selagi kartunya masih naik, saat tinggi daftarnya belum tetap."""
+    page = phone("/foto", (390, 844))
+    page.tap("#photo-sample")
+    cards = page.locator("#photo-faces .face")
+    expect(cards).to_have_count(7, timeout=30_000)
+    page.evaluate("scrollTo(0, 650)")
+    page.wait_for_timeout(900)
+    assert page.locator("#photo-faces .on").count() == 1
+    page.evaluate("scrollTo(0, 0)")
+    expect(page.locator("#photo-faces .on")).to_have_count(0)
+    cards.nth(0).locator("h3").tap()
+    expect(cards.nth(0)).to_have_class("face enter on")
+
+
+def test_hp_foto_digeser_ke_foto_berikutnya(phone):
+    page = phone("/foto")
+    page.tap("#photo-random")
+    strip = page.locator("#photo-strip button:has(img)")
+    expect(strip).to_have_count(4, timeout=15_000)
+    expect(page.locator("#photo-count")).to_have_text("1 wajah ditemukan", timeout=15_000)
+    # Diketuk sebelum digeser, karena Chrome kadang menelan ketukan yang datang tepat setelah geseran.
+    page.tap("#photo-stage")
+    page.locator("dialog").get_by_role("button", name="Tutup").tap()
+    expect(page.locator("dialog")).to_have_count(0)
+    for start, end, at in ((300, 100, 1), (300, 100, 2), (100, 300, 1), (100, 300, 0), (100, 300, 0)):
+        drag(page, (start, 200), (end, 205))
+        expect(strip.nth(at)).to_have_attribute("aria-current", "true")
+        page.wait_for_timeout(100)
+    assert page.locator("dialog").count() == 0  # geseran tidak dianggap ketukan
