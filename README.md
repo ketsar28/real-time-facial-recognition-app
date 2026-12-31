@@ -106,5 +106,6 @@ docs/           dokumentasi
 | [Arsitektur](docs/arsitektur.md) | Alur data, tugas tiap berkas, dan alasan di balik keputusan |
 | [API](docs/api.md) | Semua alamat, parameter, jawaban, dan galat |
 | [Pengujian](docs/pengujian.md) | Apa yang diuji, cara menjalankannya, dan apa yang belum |
+| [Konteks proyek](docs/konteks/README.md) | Aturan, pengetahuan dasar, resep kerja, dan rencana fitur untuk yang melanjutkan proyek ini |
 
 Foto contoh berasal dari NASA dan hanya dipakai sebagai ilustrasi. NASA tidak terkait dengan proyek ini. Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) memakai lisensi OFL.
