@@ -1,6 +1,7 @@
 """Batas dan pagar keamanan server. Penjelasannya ada di docs/keamanan.md."""
 
 import asyncio
+import re
 
 import pytest
 
@@ -51,3 +52,15 @@ def test_dua_perbandingan_terbesar_masih_muat():
     largest = 2 * 1_000_000 + 64 * 1024
     limiter.held = largest
     assert send(limiter, largest, "/api/compare") == 200
+
+
+def test_skrip_dari_luar_dikunci_dengan_sidik_berkas(client):
+    response = client.get("/api/docs")
+    outside = re.findall(r"<(?:script|link)[^>]+https://[^>]+>", response.text)
+    assert len(outside) == 2
+    for tag in outside:
+        assert re.search(r'integrity="sha384-[\w+/]{64}"', tag)
+        assert re.search(r"@\d+\.\d+\.\d+/", tag), "versinya harus lengkap"
+    assert "<script>" not in response.text
+    script = re.search(r"script-src ([^;]+)", response.headers["content-security-policy"])[1]
+    assert "unsafe" not in script

@@ -556,3 +556,8 @@ def test_hasil_muat_di_layar_kecil(page, size):
     page.click("#cam-start")
     expect(page.locator("#cam-faces .face").first).to_be_visible(timeout=30_000)
     assert_fits(page, "kamera menyala")
+
+
+def test_dokumentasi_api_tampil_dengan_aturan_skrip_yang_ketat(page):
+    page.goto("/api/docs")
+    expect(page.locator(".opblock-post")).to_have_count(2, timeout=20_000)

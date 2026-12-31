@@ -95,12 +95,33 @@ CSP = (
     "style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; "
     "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
-# Halaman dokumentasi bawaan FastAPI memuat tampilannya dari jsDelivr.
+# Tampilan dokumentasi API diambil dari jsDelivr. Halaman ini satu alamat dengan tempat wajah tersimpan
+# di browser, jadi versinya dikunci dan isinya dicocokkan dengan sidik berkas (integrity). Berkas yang
+# diganti orang lain di sana langsung ditolak browser.
+SWAGGER = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/"
+SWAGGER_JS = "sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+"
+SWAGGER_CSS = "sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc"
 CSP_DOCS = (
-    "default-src 'self'; img-src 'self' data: https://fastapi.tiangolo.com; "
-    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; frame-ancestors 'none'"
+    f"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' {SWAGGER}; "
+    f"script-src 'self' {SWAGGER}; "
+    "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
+DOCS = f"""<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Kenali Wajah</title>
+    <link rel="icon" href="/img/ikon.svg" />
+    <link rel="stylesheet" href="{SWAGGER}swagger-ui.css" integrity="{SWAGGER_CSS}" crossorigin="anonymous" />
+  </head>
+  <body>
+    <div id="swagger-ui"></div>
+    <script src="{SWAGGER}swagger-ui-bundle.js" integrity="{SWAGGER_JS}" crossorigin="anonymous"></script>
+    <script src="/api-docs.js"></script>
+  </body>
+</html>
+"""
 
 
 class SecurityHeaders:
@@ -154,7 +175,7 @@ app = FastAPI(
     description="Deteksi wajah, perkiraan usia dan gender, ekspresi, dan pencocokan dua foto. "
     "Foto diproses di memori dan tidak disimpan.",
     lifespan=lifespan,
-    docs_url="/api/docs",
+    docs_url=None,
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
@@ -304,6 +325,11 @@ async def compare(
 @app.get("/api/compare", include_in_schema=False)
 async def post_only() -> None:
     raise ApiError(405, "method_not_allowed", "Kirim fotonya dengan metode POST. Contohnya ada di /api/docs.")
+
+
+@app.api_route("/api/docs", methods=["GET", "HEAD"], include_in_schema=False)
+async def api_docs() -> HTMLResponse:
+    return HTMLResponse(DOCS)
 
 
 @app.get("/api/{rest:path}", include_in_schema=False)
