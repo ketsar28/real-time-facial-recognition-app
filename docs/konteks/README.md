@@ -1,8 +1,8 @@
 # Konteks proyek Kenali Wajah
 
-Mulai dari sini bila baru pertama kali membuka proyek ini, atau melanjutkannya di percakapan baru dengan asisten coding apa pun.
+Mulai dari sini bila baru pertama kali membuka proyek ini, atau melanjutkannya setelah lama berhenti.
 
-**Kalimat pembuka untuk percakapan baru.** Salin, lalu tulis permintaannya di bagian akhir:
+**Kalimat pembuka saat menyerahkan pekerjaan.** Salin, lalu tulis permintaannya di bagian akhir:
 
 > Baca `docs/konteks/README.md`, lalu `aturan.md` dan `status.md` di folder yang sama. Baca berkas lain di folder itu sesuai pekerjaannya. Ikuti aturannya. Setelah itu kerjakan: ...
 
@@ -23,7 +23,7 @@ Kenali Wajah adalah aplikasi web yang membaca wajah dari kamera atau foto: letak
 | [resep.md](resep.md) | Langkah untuk pekerjaan yang berulang, dari menambah halaman sampai merilis | Saat mengerjakannya |
 | [tampilan.md](tampilan.md) | Warna, komponen, dan gaya bahasa | Sebelum mengubah tampilan atau tulisan |
 | [fitur-berikutnya.md](fitur-berikutnya.md) | Kekurangan yang diketahui dan rencana fitur, lengkap dengan ukuran selesainya | Saat memilih atau memulai fitur |
-| [contoh-permintaan.md](contoh-permintaan.md) | Permintaan siap salin untuk berbagai pekerjaan | Saat memulai percakapan baru |
+| [contoh-permintaan.md](contoh-permintaan.md) | Permintaan siap salin untuk berbagai pekerjaan | Saat menyerahkan pekerjaan |
 
 ## Dokumen lain
 

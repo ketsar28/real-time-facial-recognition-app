@@ -1,6 +1,6 @@
 # Contoh permintaan
 
-Salin salah satu, ganti bagian berhuruf besar, lalu kirim ke asisten coding yang dipakai. Asisten itu harus bisa membuka folder proyek. Kalau tidak bisa, lampirkan isi `docs/konteks/` beserta berkas kode yang terkait.
+Salin salah satu, ganti bagian berhuruf besar, lalu kirim ke orang yang mengerjakannya. Sertakan akses ke folder proyek, atau setidaknya isi `docs/konteks/`.
 
 ## Pembuka
 

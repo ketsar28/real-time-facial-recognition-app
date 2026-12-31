@@ -20,8 +20,8 @@
 ## Git
 
 - Satu commit untuk satu hal, dengan pesan berbahasa Indonesia yang menjelaskan perubahannya, misalnya "Tambah cadangan wajah tersimpan".
-- Penulis commit adalah pemilik repo. Jangan menambahkan baris penulis bersama atau tanda "dibuat dengan".
-- Nama asisten coding dan penyedianya tidak boleh muncul di kode, komentar, nama berkas, nama folder, dokumen, maupun commit. Jangan membuat berkas instruksi khusus satu alat. Semua konteks cukup di folder ini.
+- Penulis commit adalah pemilik repo, tanpa baris penulis lain. Kode, komentar, nama berkas, nama folder, dan pesan commit tidak menyebut alat bantu yang dipakai saat mengerjakannya.
+- Setiap commit langsung di-push.
 - **Dokumen selalu diperbarui bersama perubahannya**, dalam pekerjaan yang sama. Pekerjaan belum selesai bila dokumennya belum sesuai. Teknologi yang ditambah, diganti, atau dihapus dicatat di [teknologi.md](../teknologi.md).
 - Push ke `main` hanya menjalankan pemeriksaan otomatis. Aplikasi baru berganti versi setelah ada tanda `vX.Y.Z` dan server mengunduhnya.
 
