@@ -34,6 +34,7 @@ Kenali Wajah adalah aplikasi web yang membaca wajah dari kamera atau foto: letak
 | [Teknologi](../teknologi.md) | Semua paket, model, dan layanan yang dipakai, beserta versi, lisensi, dan alasannya |
 | [Arsitektur](../arsitektur.md) | Alur data, tugas tiap berkas, dan alasan keputusan |
 | [API](../api.md) | Alamat, isian, jawaban, dan galat |
+| [Riwayat versi](../riwayat-versi.md) | Yang berubah di setiap versi |
 | [Keamanan](../keamanan.md) | Penjagaan, batas, dan pemeriksaan otomatisnya |
 | [Pengujian](../pengujian.md) | Cakupan test dan cara menjalankannya |
 
@@ -41,6 +42,7 @@ Kenali Wajah adalah aplikasi web yang membaca wajah dari kamera atau foto: letak
 
 - Perbarui `status.md` setiap selesai satu pekerjaan, dan `docs/teknologi.md` setiap ada paket, model, atau layanan yang berubah.
 - Fitur yang sudah jadi dipindahkan dari `fitur-berikutnya.md` ke `status.md`.
+- Setiap versi baru dicatat di `docs/riwayat-versi.md` dan di bagian "Yang baru" pada README utama.
 - Aturan baru dari pemilik ditulis di `aturan.md`, jebakan baru di `kode.md`.
 - Jangan menyalin isi dokumen lain ke sini. Cukup beri tautannya.
 - Folder ini ikut ke GitHub dan bisa dibaca siapa saja. Jangan menulis kata sandi, alamat IP server, atau data pribadi.
