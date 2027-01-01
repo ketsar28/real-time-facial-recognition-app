@@ -140,7 +140,7 @@ Aplikasi berada di folder `~/kenali-wajah` di VPS, berjalan di port 3200 yang ha
 
 **Merilis versi baru:**
 
-1. Ubah `VERSION` di `app/main.py`, misalnya menjadi `2.0.1`, lalu commit dan push.
+1. Ubah `VERSION` di `app/main.py`, misalnya menjadi `2.0.1`, catat perubahannya di [riwayat-versi.md](riwayat-versi.md) dan bagian "Yang baru" di README, lalu commit dan push.
 2. Beri tanda versi yang sama:
 
    ```bash

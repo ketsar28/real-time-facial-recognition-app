@@ -118,7 +118,7 @@ node --test "tests/js/*.test.js"       # perlu Node.js 22
 Langkah lengkap ada di [PANDUAN bagian 7](../PANDUAN.md#7-deploy), dan cara mundur di [bagian 8](../PANDUAN.md#8-membatalkan-rilis). Ringkasnya:
 
 1. Pastikan pemeriksaan otomatis di `main` hijau.
-2. Naikkan `VERSION`, commit, push, lalu beri tanda `vX.Y.Z` dengan nomor yang sama.
+2. Naikkan `VERSION`, catat perubahannya di [riwayat-versi.md](../riwayat-versi.md), commit, push, lalu beri tanda `vX.Y.Z` dengan nomor yang sama.
 3. Tunggu pekerjaan **Rilis** selesai.
 4. Di server, ubah `WAJAH_TAG`, unduh, lalu nyalakan.
 5. Periksa `/api/health`, foto contoh, kamera, dan situs lain di server yang sama.

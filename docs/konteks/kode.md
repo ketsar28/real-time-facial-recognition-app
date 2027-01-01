@@ -44,7 +44,7 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | --- | --- |
 | Batas pencocokan atau daftar ekspresi di `engine.py` | `web/js/format.js`. Test akan gagal kalau berbeda |
 | `web/img/contoh-kelompok.jpg` | `web/js/sample.js`, test yang mengharapkan tujuh wajah, dan kedua workflow GitHub |
-| `VERSION` di `app/main.py` | Tanda git `vX.Y.Z` saat merilis |
+| `VERSION` di `app/main.py` | `docs/riwayat-versi.md`, bagian "Yang baru" di README, `status.md`, dan tanda git `vX.Y.Z` saat merilis |
 | Alamat API baru yang menerima lebih dari satu foto | Batas ukuran di kelas `BodyLimit` dan `client_max_body_size` di nginx |
 | Foto contoh `a` atau `b`, atau model pencocokan | Angka di `web/js/sample.js` dan tulisan 0,71 di beranda |
 | Foto contoh di `web/img/contoh/` | `web/js/gallery.js` dan [foto-contoh.md](../foto-contoh.md). Test gagal kalau ada berkas yang kurang atau menganggur |
