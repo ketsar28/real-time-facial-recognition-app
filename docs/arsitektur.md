@@ -52,7 +52,8 @@ Masing-masing hanya punya satu permintaan pada satu waktu, jadi kecepatannya men
 | `app/capacity.py` | Antrean supaya server tidak kelebihan beban |
 | `app/schemas.py` | Bentuk jawaban API |
 | `app/config.py` | Pengaturan dari environment variable |
-| `web/js/main.js` | Perpindahan halaman, tema, dan pembagian foto yang diseret atau ditempel |
+| `web/js/main.js` | Perpindahan halaman, tombol tema, dan pembagian foto yang diseret atau ditempel |
+| `web/js/theme.js` | Memasang tema tersimpan sebelum halaman digambar, supaya tidak berkedip |
 | `web/js/camera.js`, `photos.js`, `compare.js`, `saved.js` | Satu berkas untuk tiap halaman |
 | `web/js/motion.js` | Gerakan bersama: peralihan halaman, angka berjalan, dan muncul saat digulir |
 | `web/js/touch.js` | Padanan sentuh untuk efek kursor: geseran jari, dan efek yang hidup di tengah layar |
