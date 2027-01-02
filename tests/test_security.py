@@ -84,6 +84,36 @@ def test_berkas_di_luar_folder_web_tidak_terbuka(client, path):
     assert client.get(path).status_code == 404
 
 
+@pytest.mark.parametrize(("site", "status"), [("cross-site", 403), ("same-origin", 422), (None, 422)])
+def test_kiriman_yang_disuruh_situs_lain_ditolak(client, site, status):
+    headers = {"Sec-Fetch-Site": site} if site else {}
+    response = client.post(
+        "/api/analyze", files={"file": ("foto.jpg", b"<svg onload=alert(1)>")}, headers=headers
+    )
+    assert response.status_code == status
+
+
+NAUGHTY = ["../../etc/passwd", "<script>alert(1)</script>.jpg", "a\r\nX-Jahat: 1", "foto\u202egpj.exe"]
+
+
+@pytest.mark.parametrize("name", NAUGHTY)
+def test_nama_berkas_aneh_tidak_berpengaruh(client, photo, name):
+    response = client.post("/api/analyze?mode=detect", files={"file": (name, photo("a"), "text/html")})
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/json"
+    assert "x-jahat" not in response.headers and "script" not in response.text
+
+
+def test_nama_berkas_yang_luar_biasa_panjang_ditolak(client, photo):
+    response = client.post("/api/analyze", files={"file": ("x" * 5000, photo("a"), "image/jpeg")})
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize("path", ["/<script>alert(1)</script>", "/foto?x=<script>alert(1)</script>"])
+def test_skrip_di_alamat_tidak_ditulis_ke_halaman(client, path):
+    assert "alert(1)" not in client.get(path).text
+
+
 def test_situs_lain_tidak_diberi_izin_membaca_jawaban(client):
     headers = client.get("/api/info", headers={"Origin": "https://contoh.example"}).headers
     assert "access-control-allow-origin" not in headers

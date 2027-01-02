@@ -72,9 +72,14 @@ class BodyLimit:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope["method"] != "POST":
             return await self.app(scope, receive, send)
+        headers = dict(scope["headers"])
+        if headers.get(b"sec-fetch-site") == b"cross-site":
+            # Situs lain bisa menyuruh browser pengunjungnya mengirim foto ke sini tanpa mereka sadari.
+            refusal = error(403, "cross_site", "Kiriman dari situs lain tidak diterima.")
+            return await refusal(scope, receive, send)
         files = 2 if scope["path"] == "/api/compare" else 1
         limit = self.per_file * files + 64 * 1024  # ruang untuk pembungkus multipart
-        length = dict(scope["headers"]).get(b"content-length", b"").decode("latin-1")
+        length = headers.get(b"content-length", b"").decode("latin-1")
         if not length.isdigit():
             refusal = error(411, "length_required", "Ukuran kiriman tidak disebutkan.")
             return await refusal(scope, receive, send)

@@ -102,6 +102,7 @@ Kalau ada beberapa wajah, yang dipakai adalah wajah terbesar di tiap foto.
 | 404 | `http_404` | Alamat tidak ada |
 | 405 | `method_not_allowed` | Memakai GET di alamat yang membutuhkan POST |
 | 411 | `length_required` | Header `Content-Length` tidak ada |
+| 403 | `cross_site` | Kiriman dari halaman situs lain lewat browser. Program di server atau `curl` tidak terpengaruh |
 | 413 | `file_too_large` | Foto melebihi batas ukuran |
 | 422 | `image_invalid` | Berkas rusak, bukan foto, atau resolusinya terlalu besar |
 | 422 | `face_not_found` | Salah satu foto di `/api/compare` tidak berisi wajah |
