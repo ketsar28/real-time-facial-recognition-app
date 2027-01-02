@@ -1,6 +1,6 @@
 # Keamanan
 
-Terakhir diperiksa 31 Desember 2026: kode, paket, riwayat git, container, nginx, dan situs yang sedang berjalan.
+Pemeriksaan menyeluruh terakhir 31 Desember 2026: kode, paket, riwayat git, container, nginx, dan situs yang sedang berjalan. Pada 2 Januari 2027 situsnya dicoba lagi dengan kiriman aneh, dan pemblokiran pemindai ditambahkan.
 
 ## Yang dilindungi
 
@@ -29,15 +29,29 @@ Aplikasi ini tidak punya login, database, atau kunci rahasia, jadi tidak ada aku
 - Nama yang diketik pengguna dipasang sebagai teks, tidak pernah sebagai HTML.
 - Isi CSV diamankan dari rumus Excel, dan berkas cadangan diperiksa seluruhnya sebelum dipakai.
 - Halaman tidak bisa ditampilkan di dalam situs lain, dan browser selalu memakai https (HSTS).
-- Situs lain tidak diberi izin membaca jawaban API lewat browser pengunjungnya.
+- Situs lain tidak diberi izin membaca jawaban API lewat browser pengunjungnya, dan tidak bisa menyuruh browser itu mengirim foto ke sini.
 
 ### Server
 
 - Aplikasi berjalan tanpa akses root, tanpa hak istimewa, dan tanpa izin menulis ke disk. CPU, memori, dan jumlah prosesnya dibatasi.
 - Port aplikasi hanya bisa dijangkau nginx di server yang sama.
-- Satu alamat IP dibatasi 25 permintaan per detik dan 10 permintaan bersamaan.
+- Satu alamat IP dibatasi 25 permintaan API per detik dengan 10 yang bersamaan, dan 30 permintaan halaman per detik.
+- Yang mencari berkas rahasia atau celah WordPress, seperti `/.env`, `/.git`, dan `/wp-login.php`, langsung diputus tanpa jawaban. Setelah lima kali dalam 10 menit, alamat IP-nya diblokir satu jam oleh fail2ban dari semua situs di server.
 - Model dicocokkan dengan SHA-256 saat diunduh, dan versi paket utama dikunci.
 - Galat tak terduga hanya dicatat di server. Pengguna menerima pesan umum.
+
+## Kalau ada yang mencoba membobol
+
+| Yang dicoba | Yang terjadi |
+| --- | --- |
+| Membuka `/.env`, `/.git/config`, atau `/wp-login.php` | Sambungan diputus, lalu alamatnya diblokir |
+| Keluar dari folder dengan `/../` atau `%2e%2e` | Ditolak nginx |
+| Menulis skrip di alamat halaman | Tidak pernah ditulis ke halaman, dan browser menolak menjalankannya |
+| Mengirim skrip atau program yang menyamar sebagai foto | Ditolak, karena isinya diperiksa |
+| Memberi nama berkas yang aneh | Diabaikan server, dan ditampilkan sebagai teks biasa |
+| Mengirim foto yang sangat besar atau bertubi-tubi | Ditolak atau diminta menunggu |
+| Memulihkan cadangan palsu | Ditolak seluruhnya, data lama tidak berubah |
+| Mengubah halaman lewat alat pengembang di browser | Hanya mengubah tampilan di perangkatnya sendiri |
 
 ## Pemeriksaan otomatis
 
