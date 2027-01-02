@@ -1,5 +1,5 @@
 import { analyze } from "./api.js";
-import { makeBackup, readBackup } from "./backup.js";
+import { makeBackup, MAX_BYTES, readBackup } from "./backup.js";
 import { $, askName, confirmAction, h, openDialog, toast } from "./dom.js";
 import { faceThumb } from "./draw.js";
 import { download, loadImage, pickFiles, preparePhoto } from "./files.js";
@@ -51,6 +51,7 @@ function backup() {
 
 export async function restore(file) {
   try {
+    if (file.size > MAX_BYTES) throw new Error("Berkas ini terlalu besar untuk sebuah cadangan.");
     const { added, updated } = await restorePeople(readBackup(await file.text()));
     const parts = [added && `${added} orang ditambahkan`, updated && `${updated} orang dilengkapi`].filter(Boolean);
     toast(parts.length ? `Cadangan dipulihkan: ${parts.join(", ")}.` : "Semua orang di cadangan itu sudah ada di sini.");

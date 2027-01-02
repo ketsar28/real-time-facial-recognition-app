@@ -493,6 +493,17 @@ def test_nama_pemilik_ada_di_kaki_semua_halaman(page):
         expect(owner).to_have_text(f"© {time.localtime().tm_year} Ketsar Ali. Hak cipta dilindungi.")
 
 
+def test_cadangan_yang_terlalu_besar_ditolak(page):
+    message = page.evaluate(
+        """async () => {
+            const { restore } = await import("/js/saved.js");
+            await restore({ size: 200 * 1024 * 1024, text: async () => "{}" });
+            return document.body.textContent.includes("terlalu besar untuk sebuah cadangan");
+        }"""
+    )
+    assert message
+
+
 def test_tahun_hak_cipta_mengikuti_jam_pengunjung(page):
     page.clock.set_fixed_time("2031-01-02T03:00:00Z")
     page.reload()

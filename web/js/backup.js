@@ -4,6 +4,7 @@ import { MODEL } from "./format.js";
 const APP = "kenali-wajah";
 const FORMAT = 1;
 const LENGTH = 128;
+export const MAX_BYTES = 100 * 1024 * 1024; // ratusan orang dengan lima contoh masih jauh di bawahnya
 
 export const makeBackup = (people, now = new Date()) => ({
   aplikasi: APP, format: FORMAT, dibuat: now.toISOString(),
