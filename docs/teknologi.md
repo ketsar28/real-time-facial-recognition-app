@@ -24,7 +24,7 @@ Semua yang dipakai aplikasi ini, versinya, dan alasannya. Versi paket Python dik
 | Antarmuka | Tanpa framework dan tanpa proses build |
 | Penyimpanan | IndexedDB dan `localStorage` di browser. Tidak ada database di server |
 | Test | pytest, Playwright, test runner Node.js |
-| Rilis | Docker, GitHub Actions, GitHub Container Registry, nginx, Certbot |
+| Rilis | Docker, GitHub Actions, GitHub Container Registry, nginx, Certbot, fail2ban |
 
 ## Server
 
@@ -115,7 +115,8 @@ Font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (lisensi OF
 | Docker Compose | Menjalankan di komputer dan di VPS | `compose.yaml`, `infra/compose.yaml` |
 | GitHub Actions | Pemeriksaan setiap push dan pembuatan image setiap rilis | `.github/workflows/` |
 | GitHub Container Registry | Menyimpan image tiap versi | `ghcr.io/ketsar28/kenali-wajah` |
-| nginx | Meneruskan pengunjung ke aplikasi dan membatasi jumlah permintaan | `infra/nginx.contoh.conf` |
+| nginx | Meneruskan pengunjung ke aplikasi, membatasi jumlah permintaan, dan memutus pemindai | `infra/nginx.contoh.conf` |
+| fail2ban | Memblokir alamat yang berulang kali memindai | `infra/fail2ban/` |
 | Certbot, Let's Encrypt | Sertifikat https | [PANDUAN bagian 7](PANDUAN.md#7-deploy) |
 | VPS Linux | Tempat aplikasi berjalan, bersama aplikasi lain milik pemilik | |
 

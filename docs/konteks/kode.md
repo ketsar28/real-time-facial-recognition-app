@@ -48,12 +48,13 @@ Kalau bentuknya berubah, naikkan nomor versi di `people.js` dan ubah data lama d
 | Alamat API baru yang menerima lebih dari satu foto | Batas ukuran di kelas `BodyLimit` dan `client_max_body_size` di nginx |
 | Foto contoh `a` atau `b`, atau model pencocokan | Angka di `web/js/sample.js` dan tulisan 0,71 di beranda |
 | Foto contoh di `web/img/contoh/` | `web/js/gallery.js` dan [foto-contoh.md](../foto-contoh.md). Test gagal kalau ada berkas yang kurang atau menganggur |
+| Alamat baru yang mengandung `/.`, atau berakhiran seperti `.yml` dan `.php` | Daftar pemindai di `infra/nginx.contoh.conf`, karena alamat seperti itu diputus dan pengunjungnya bisa diblokir |
 | Halaman baru | `PAGES` di `app/pages.py`, `TITLES` di `main.js`, menu di `index.html`, daftar di `sw.js`, dan test lebar halaman |
 | Berkas JavaScript baru | `modulepreload` di `index.html` dan daftar di `sw.js`. Test akan gagal kalau terlewat |
 | Isi gambar di `web/img/` | Nama berkasnya, karena browser menyimpannya 30 hari |
 | Model pencocokan | `MODEL` di `format.js` |
 | Domain | `SITE_URL`, lihat [PANDUAN bagian 4](../PANDUAN.md#4-pengaturan) |
-| `infra/compose.yaml` atau `infra/nginx.contoh.conf` | Salin ke server, karena rilis tidak mengirimnya otomatis |
+| `infra/compose.yaml`, `infra/nginx.contoh.conf`, atau `infra/fail2ban/` | Salin ke server, karena rilis tidak mengirimnya otomatis |
 
 ## Jebakan yang pernah terjadi
 

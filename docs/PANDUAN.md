@@ -160,7 +160,7 @@ Aplikasi berada di folder `~/kenali-wajah` di VPS, berjalan di port 3200 yang ha
 
 Kalau `infra/compose.yaml` ikut berubah, salin dulu dari laptop: `scp infra/compose.yaml ubuntu@ALAMAT-SERVER:kenali-wajah/compose.yaml`.
 
-**Memasang dari awal di server baru** (perlu Docker, nginx, dan certbot):
+**Memasang dari awal di server baru** (perlu Docker, nginx, certbot, dan fail2ban):
 
 1. Arahkan domain ke alamat IP server dengan catatan DNS jenis `A`.
 2. Buat folder `~/kenali-wajah`, salin `infra/compose.yaml` ke dalamnya, lalu ikuti langkah 4 di atas.
@@ -171,6 +171,19 @@ Kalau `infra/compose.yaml` ikut berubah, salin dulu dari laptop: `scp infra/comp
    sudo nginx -t && sudo systemctl reload nginx
    sudo certbot --nginx -d NAMA-DOMAIN --redirect
    ```
+
+4. Pasang pemblokir pemindai. Salin `infra/fail2ban/filter.conf` ke `/etc/fail2ban/filter.d/kenali-wajah.conf` dan `infra/fail2ban/jail.conf` ke `/etc/fail2ban/jail.d/kenali-wajah.conf`, lalu:
+
+   ```bash
+   sudo fail2ban-client -t && sudo fail2ban-client reload
+   ```
+
+**Melihat dan membuka blokir:**
+
+```bash
+sudo fail2ban-client status kenali-wajah
+sudo fail2ban-client set kenali-wajah unbanip ALAMAT-IP
+```
 
 **Melihat keadaan:**
 
