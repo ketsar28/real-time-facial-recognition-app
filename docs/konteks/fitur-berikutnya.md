@@ -1,6 +1,6 @@
 # Kekurangan dan fitur berikutnya
 
-Diperbarui 1 Januari 2027, setelah versi 2.3.1. Yang sudah selesai dicatat di [status.md](status.md). Urutannya adalah usulan, dan pemilik yang memutuskan.
+Diperbarui 2 Januari 2027, setelah versi 2.3.2. Yang sudah selesai dicatat di [status.md](status.md). Urutannya adalah usulan, dan pemilik yang memutuskan.
 
 Ukuran pekerjaan: **S** satu atau dua berkas, **M** beberapa berkas, **L** menyentuh server, antarmuka, dan data sekaligus.
 

@@ -28,8 +28,9 @@ Lebih suka Docker? Cukup `docker compose up --build`.
 
 ## Yang baru
 
-Versi terbaru **2.3.1** (1 Januari 2027):
+Versi terbaru **2.3.2** (2 Januari 2027):
 
+- Pemindai yang mencari celah langsung diputus dan alamatnya diblokir. Rinciannya di [keamanan](docs/keamanan.md#kalau-ada-yang-mencoba-membobol).
 - Animasi di HP sekarang setara dengan di laptop: geser foto pembuka dari wajah ke wajah, geser untuk pindah foto, dan wajah yang sedang dibaca ikut disorot.
 - Tahun hak cipta di kaki halaman berganti sendiri setiap tahun.
 

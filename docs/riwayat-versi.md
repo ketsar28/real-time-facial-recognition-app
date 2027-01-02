@@ -2,6 +2,12 @@
 
 Yang berubah bagi pengguna dan pengelola di setiap versi, dari yang terbaru. Rincian tiap perubahan ada di [daftar commit](https://github.com/ketsar28/real-time-facial-recognition-app/commits/main).
 
+## 2.3.2 (2 Januari 2027)
+
+- Pemindai yang mencari berkas rahasia langsung diputus, lalu alamatnya diblokir satu jam.
+- Kiriman foto yang disuruh situs lain lewat browser pengunjung ditolak.
+- Permintaan halaman per alamat dibatasi, dan berkas cadangan yang terlalu besar ditolak.
+
 ## 2.3.1 (1 Januari 2027)
 
 - Tahun hak cipta di kaki halaman berganti sendiri setiap tahun, tanpa mengubah kode atau menyalakan ulang server.

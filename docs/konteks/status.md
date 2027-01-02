@@ -1,15 +1,15 @@
 # Status proyek
 
-Diperbarui 1 Januari 2027.
+Diperbarui 2 Januari 2027.
 
 ## Keadaan sekarang
 
 | Hal | Keadaan |
 | --- | --- |
-| Versi | 2.3.1 |
+| Versi | 2.3.2 |
 | Cabang | Hanya `main` |
 | Alamat | <https://visage.ketsarali.my.id>, berjalan di VPS |
-| Test | 156 test Python dan 33 test JavaScript, dijalankan GitHub setiap push |
+| Test | 167 test Python dan 33 test JavaScript, dijalankan GitHub setiap push |
 
 ## Yang sudah jadi
 
@@ -28,6 +28,7 @@ Diperbarui 1 Januari 2027.
 - Nama pemilik di kaki setiap halaman dengan tahun yang berganti sendiri, dan pratinjau saat tautan dibagikan.
 - Alamat, judul, dan keterangan sendiri untuk tiap halaman, peta situs, dan data terstruktur.
 - Bisa dipasang di layar utama HP, dan tampilannya terbuka tanpa internet.
+- Pemindai diputus dan diblokir otomatis, dan kiriman dari situs lain ditolak.
 - Pemeriksaan keamanan menyeluruh, dengan hasil dan batasnya di [keamanan.md](../keamanan.md).
 - Pemeriksaan otomatis setiap push, dan pembuatan image setiap tanda versi.
 
